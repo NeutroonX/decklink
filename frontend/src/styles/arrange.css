@@ -1,0 +1,297 @@
+/* The owner's deck: every card has a grip, and the held one is pulled out of its socket. */
+.arranging {
+  -webkit-user-select: none;
+  user-select: none;
+
+  & .slot {
+    cursor: grab;
+  }
+
+  @media (--phone) {
+    margin-bottom: 28px;
+  }
+}
+
+.grip,
+.add-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+}
+
+/* A finger on the grip drags; anywhere else on the card it scrolls the page. */
+.grip {
+  cursor: grab;
+  touch-action: none;
+
+  .held & {
+    color: var(--red);
+  }
+}
+
+.controls {
+  display: none;
+  align-items: center;
+
+  & .tool {
+    padding: 0 11px;
+    color: var(--ink);
+
+    &:hover {
+      color: var(--red);
+    }
+  }
+
+  .held > &,
+  .held .caption > & {
+    position: absolute;
+    z-index: 2;
+    left: 18px;
+    display: flex;
+  }
+
+  @media (--phone) {
+    .held > &,
+    .held .caption > & {
+      display: none;
+    }
+  }
+}
+
+/* Earlier and later are left and right in the grid, up and down in the list. */
+.turned {
+  transform: rotate(90deg);
+}
+
+.visits {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+/* List */
+.arranging.list {
+  & .name {
+    font-size: calc(var(--u) * 76 * min(1, 12.5 / var(--length, 1)));
+  }
+
+  & .controls {
+    top: calc(50% + var(--u) * 34);
+  }
+
+  & .visits {
+    position: absolute;
+    top: calc(50% + var(--u) * 46);
+    left: 31px;
+  }
+
+  /* The controls take the place of the visits. */
+  & .held {
+    --plugged: calc(-2 / 3);
+
+    & .visits {
+      visibility: hidden;
+    }
+  }
+
+  @media (--phone) {
+    & .name {
+      padding-left: 34px;
+      font-size: calc(var(--u) * 80 * min(1, 15.5 / var(--length, 1)));
+    }
+
+    & :is(.grip, .add-mark) {
+      position: absolute;
+      top: calc(var(--u) * 41 - 22px);
+      left: 0;
+    }
+
+    & .visits {
+      top: calc(var(--u) * 88);
+      left: 35px;
+    }
+
+    & .held {
+      --plugged: calc(-4 / 11);
+
+      & .visits {
+        visibility: visible;
+      }
+    }
+  }
+}
+
+/* Grid */
+.arranging.grid {
+  --side-length: calc(var(--u) * 222);
+
+  row-gap: calc(var(--u) * 56);
+  padding-block: calc(var(--u) * 34) calc(var(--u) * 24);
+
+  & .caption {
+    position: relative;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    height: 44px;
+    margin-top: calc(var(--q) * 30 + 12px);
+  }
+
+  & .name {
+    font-size: calc(var(--u) * 38 * min(1, 15 / var(--length, 1)));
+  }
+
+  & .controls {
+    top: calc(100% - 6px);
+  }
+
+  & .visits {
+    margin-left: auto;
+  }
+
+  & .held .flat {
+    transform: translateY(calc(var(--u) * -14));
+  }
+
+  @media (--phone) {
+    --side-length: calc(var(--column) / 2 - 28px);
+
+    row-gap: 26px;
+    padding-block: 36px 0;
+
+    & .caption {
+      gap: 0;
+      margin-top: calc(var(--q) * 30 + 4px);
+    }
+
+    & .grip {
+      width: 36px;
+    }
+
+    & .name {
+      font-size: calc(24px * min(1, 10.5 / var(--length, 1)));
+    }
+
+    & [data-row] .name {
+      font-size: calc(24px * min(1, 21 / var(--length, 1)));
+    }
+
+    & .slot:not([data-row]) .visits {
+      display: none;
+    }
+
+    & .held .flat {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* The empty place at the end of the deck. */
+.arranging .add {
+  --name: var(--quiet);
+  --glyph: var(--quiet);
+
+  cursor: pointer;
+
+  & .flat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--quiet);
+    background: none;
+
+    & svg {
+      position: static;
+      width: calc(var(--side-length) * 0.3);
+      height: auto;
+      fill: var(--glyph);
+    }
+  }
+
+  &:is(:hover, :focus-visible) {
+    --name: var(--red);
+    --glyph: var(--red);
+
+    & .add-mark {
+      color: var(--red);
+    }
+
+    & .ghost {
+      stroke: var(--red);
+    }
+
+    & .flat {
+      border-color: var(--red);
+    }
+  }
+}
+
+/* On a phone the held card's controls are in reach of the thumb. */
+.held-bar {
+  display: none;
+
+  @media (--phone) {
+    position: sticky;
+    z-index: 30;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    margin: auto -20px -20px;
+    padding: 0 8px 0 20px;
+    background: var(--solid);
+    color: var(--on-solid);
+    font-size: 19px;
+    font-weight: 500;
+
+    & .held-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .controls {
+      display: flex;
+      flex: none;
+    }
+
+    & .tool,
+    & .tool:hover {
+      color: var(--on-solid);
+      font-size: 17px;
+    }
+  }
+}
+
+.header.arrange .tagline {
+  @media (--phone) {
+    margin-top: 9px;
+  }
+}
+
+/* Log out, at the bottom left like the hint on the public page. */
+.console-foot {
+  margin: calc(var(--u) * 12) 0 0 -12px;
+
+  .list + & {
+    position: absolute;
+    z-index: 20;
+    bottom: calc(var(--u) * 24);
+    left: var(--gutter);
+    margin-top: 0;
+  }
+
+  @media (--phone) {
+    display: none;
+  }
+}

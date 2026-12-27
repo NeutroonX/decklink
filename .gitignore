@@ -1,0 +1,19 @@
+# builds
+/target
+/assets/static/build
+node_modules/
+
+# databases and secrets
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+
+# test output
+/e2e/test-results
+/e2e/report
+*.snap.new
+
+# reference images from a paid design pack: ours to look at, not ours to share
+/screenshots

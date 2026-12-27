@@ -1,0 +1,21 @@
+{
+  "name": "decklink",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "e2e"
+  ],
+  "scripts": {
+    "build": "bun run --cwd frontend build",
+    "watch": "bun run --cwd frontend watch",
+    "check": "bun run --cwd frontend check && bun run --cwd e2e check && prettier --check .",
+    "test": "bun run --cwd frontend test",
+    "e2e": "bun run --cwd e2e test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0"
+  }
+}

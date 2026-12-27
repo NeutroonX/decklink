@@ -1,0 +1,147 @@
+/* One card with its socket, its wire and its name. The parts take their colours and places
+   from the slot, so a state only has to change what is listed here. */
+.slot,
+.base {
+  --face: var(--card);
+  --edge: var(--ink);
+  --side: var(--solid);
+  --etch: var(--trace);
+  --glyph: var(--ink);
+  --light: var(--red);
+  --name: var(--ink);
+
+  --socket: var(--card);
+  --socket-edge: var(--ink);
+  --socket-side: var(--solid);
+  --wire: var(--line);
+  --wire-width: 2px;
+  --node: var(--line);
+
+  /* 0 beside the socket, 1 in it; less than 0 is pulled out. */
+  --plugged: 0;
+  --signal: 0.1s;
+  --name-delay: 0s;
+}
+
+.slot {
+  position: relative;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Hidden from visitors: the light is off. */
+.slot.off {
+  --edge: var(--line);
+  --side: var(--line);
+  --etch: var(--line);
+  --glyph: var(--line);
+  --light: var(--line);
+  --name: var(--quiet);
+  --socket-edge: var(--line);
+  --socket-side: var(--line);
+}
+
+/* The card is lit. */
+.slot:is(.live, .held),
+.link:hover,
+:not(:has(> .link:hover)) > .link:focus-visible {
+  --face: var(--red);
+  --edge: var(--red);
+  --side: var(--red-shade);
+  --etch: var(--red-trace);
+  --glyph: var(--on-red);
+  --light: var(--on-red);
+  --name: var(--red);
+}
+
+/* It is plugged in as well: the signal runs through the socket and the wire. */
+.slot.live,
+.link:hover,
+:not(:has(> .link:hover)) > .link:focus-visible {
+  --socket: var(--red);
+  --socket-edge: var(--red-shade);
+  --socket-side: var(--red-shade);
+  --wire: var(--red);
+  --wire-width: 4px;
+  --node: var(--on-red);
+  --plugged: 1;
+  --signal: 0.2s 0.1s;
+  --name-delay: 0.22s;
+}
+
+.name {
+  color: var(--name);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.label {
+  color: var(--quiet);
+}
+
+.face,
+.side,
+.socket-top,
+.socket-side {
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.face {
+  fill: var(--face);
+  stroke: var(--edge);
+}
+
+.side {
+  fill: var(--side);
+  stroke: var(--side);
+}
+
+.etch,
+.via {
+  fill: none;
+  stroke: var(--etch);
+  stroke-width: 2;
+}
+
+.via {
+  fill: var(--face);
+}
+
+.glyph {
+  fill: var(--glyph);
+}
+
+.light {
+  fill: var(--light);
+}
+
+.socket-top {
+  fill: var(--socket);
+  stroke: var(--socket-edge);
+}
+
+.socket-side {
+  fill: var(--socket-side);
+  stroke: var(--socket-side);
+}
+
+.lead {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: var(--wire-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.node {
+  fill: var(--node);
+}
+
+/* A card that is not there: a dead link, or the place for a new one. */
+.ghost {
+  fill: var(--paper);
+  stroke: var(--quiet);
+  stroke-width: 2.2;
+  stroke-dasharray: 11 9;
+}

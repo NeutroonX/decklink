@@ -1,0 +1,198 @@
+# Architecture
+
+DECKLINK is one person's link page. Visitors see a deck of cards, one per link.
+The owner signs in with a password and adds, edits and arranges the cards.
+
+One Rust binary serves everything. There is no separate frontend server.
+
+| Part            | Choice                                             |
+| --------------- | -------------------------------------------------- |
+| Server          | Loco 1.4 (Axum 0.8, SeaORM 2, Tera 2)              |
+| Database        | SQLite, one file                                   |
+| Public pages    | Tera templates, plain CSS, a few lines of script   |
+| Owner's console | Svelte 5 and TypeScript, mounted in a Tera page    |
+| Build           | Bun and Vite, output embedded in the binary        |
+
+The public page works with scripts off. Hovering, focusing and the opening of the
+deck are CSS. Script only adds the arrow keys.
+
+## Folders
+
+```
+src/                 the server
+  controllers/       thin handlers, one file per area
+  deck/              the drawing: every path on a card is computed here
+  models/            links and the owner, with their rules
+  tasks/             terminal commands (set the password, set the profile)
+  views/             what the templates and the API receive
+migration/           database schema
+config/              one file per environment
+assets/views/        Tera templates
+assets/static/       served under /static; build/ is Vite's output (not in git)
+frontend/src/
+  styles/            the design language as CSS, shared by Tera and Svelte
+  public/            script for the public page
+  console/           the owner's Svelte screens
+  shared/            code both use
+tests/               Rust tests; fixtures/art.json is the approved artwork
+e2e/                 browser tests, on PC and phone sizes
+deploy/              Caddy and systemd files
+docs/                this file and design.md
+```
+
+## Data
+
+**links**
+
+| Column                     | Rule                                                       |
+| -------------------------- | ---------------------------------------------------------- |
+| `id`                       | integer key                                                |
+| `name`                     | 1 to 24 characters, trimmed                                |
+| `slug`                     | unique, made from the first name, never changes afterwards |
+| `url`                      | `http` or `https`, has a host, no user info, 2048 at most  |
+| `label`                    | 0 to 24 characters, the small text under the name          |
+| `symbol`                   | one of the twelve symbols below                            |
+| `size`                     | `small`, `wide` or `full`: 1, 2 or 3 grid columns          |
+| `position`                 | order in the deck, from 0, no gaps                         |
+| `hidden`                   | hidden cards are only shown to the owner                   |
+| `clicks`                   | visits through `/go/{slug}`                                |
+| `created_at`, `updated_at` | set by Loco                                                |
+
+Symbols: `camera robot book code play music film game pen mail chat globe`.
+A thirteenth, `key`, is only drawn on the login page.
+
+**owners** holds exactly one row:
+
+| Column          | Rule                                                                 |
+| --------------- | -------------------------------------------------------------------- |
+| `handle`        | 1 to 32 characters, the page's title                                 |
+| `tagline`       | 0 to 80 characters, one line under it                                |
+| `password_hash` | Argon2, null until the owner sets a password                         |
+| `session_key`   | random, replaced with every new password; a session carries it       |
+
+The first migration creates the row with the handle `[YOUR HANDLE]`. `cargo loco db seed`
+adds three example links.
+
+## Routes
+
+Public
+
+| Route             | Answer                                                                    |
+| ----------------- | ------------------------------------------------------------------------- |
+| `GET /`           | the deck                                                                  |
+| `GET /go/{slug}`  | `302` to the link and one more click; hidden or unknown is the `404` page |
+| `GET /robots.txt` | keeps crawlers out of `/go/` and `/console`                               |
+| anything else     | the "Signal lost" page with status `404`                                  |
+
+A click is counted once per real visit: `HEAD` requests and prefetches are not counted.
+The redirect carries `Cache-Control: no-store` and no referrer path.
+
+Owner
+
+| Route                          | Answer                                                 |
+| ------------------------------ | ------------------------------------------------------ |
+| `GET /console/login`           | the login page; `303` to `/console` when signed in     |
+| `POST /console/login`          | form field `password`; `303` to `/console`, or `401`   |
+| `POST /console/logout`         | `303` to `/`                                           |
+| `GET /console`                 | arrange the deck                                       |
+| `GET /console/links/new`       | add a link                                             |
+| `GET /console/links/{id}/edit` | edit a link                                            |
+
+Signed out, the console pages answer `303` to `/console/login`.
+
+API, JSON, owner only (`401` with `{"error":"signed_out"}` otherwise)
+
+| Route                            | Body                                    | Answer                      |
+| -------------------------------- | --------------------------------------- | --------------------------- |
+| `POST /console/api/links`        | `name url label symbol`                 | `201` and the link          |
+| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden` | `200` and the link       |
+| `DELETE /console/api/links/{id}` |                                         | `204`                       |
+| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once        | `204`, or `409` if it differs from the deck |
+
+Input that breaks a rule answers `422` with one message per field:
+`{"errors":{"url":"Use a web address, like https://example.com."}}`.
+An unknown id answers `404` with `{"error":"not_found"}`.
+
+A link in JSON:
+
+```json
+{
+  "id": 1, "name": "Instagram", "slug": "instagram",
+  "url": "https://www.instagram.com/you", "label": "Photos",
+  "symbol": "camera", "size": "small", "hidden": false, "clicks": 128
+}
+```
+
+## View and theme
+
+Two cookies remember them: `view` (`list`, `grid`) and `theme` (`white`, `black`), one
+year, `SameSite=Lax`. Any page accepts `?view=` and `?theme=`; the server uses the value and
+stores it. The defaults are `list` and `white`. The server writes the theme on
+`<html data-theme="white">`, so there is no flash.
+
+On the public page the switches are plain links, and the browser animates between the two
+views with a cross-document view transition. In the console they change the page in place and
+write the same cookies.
+
+## Templates
+
+`assets/views/`
+
+| File               | Receives                                                              |
+| ------------------ | --------------------------------------------------------------------- |
+| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`             |
+| `deck.html`        | layout, `owner {handle, tagline}`, `slots`, `opening`                 |
+| `not_found.html`   | layout, `owner`, `stack`                                              |
+| `login.html`       | layout, `error` (text or none), `stack`                               |
+| `console.html`     | layout, `screen` (`arrange` or `editor`), `data`                      |
+| `macros/deck.html` | the drawing: `card`, `socket`, `flat`, `base`                         |
+
+- `slots`: one per visible link, in order: `{name, href, label, symbol, size, row, depth, order, length}`.
+  `symbol` is that symbol's entry from `art.symbols`. `row` is true when the card takes a
+  whole row on a phone. `depth` counts the cards below it, `order` is its z-index,
+  `length` the characters in its name.
+- `slots` is empty for a new deck.
+- `stack`: up to three symbols for the closed deck, bottom first, so the first link is on top.
+- `art`: the shape of `tests/fixtures/art.json`.
+- `opening`: true on a plain visit, false when the visitor only switched view or theme.
+- `data`: JSON for the Svelte screen, already escaped for a `<script>` element.
+- `page.url`: the absolute address of the page, from `server.host` in the config.
+- `asset(path="src/styles/main.css")`: the built URL of a frontend entry, from Vite's manifest
+  (`assets/static/build/manifest.json`). Debug builds read the manifest on every call, so a
+  rebuild shows without a restart. Without a manifest the function answers
+  `/static/build/<path>` and logs one warning, so the server and its tests run without Bun.
+
+`data` for `arrange`: `{"links": [Link], "art": Art}`.
+`data` for `editor`: `{"link": Link | null, "stack": [symbol name], "art": Art}`, where
+`stack` leaves out the link being edited.
+
+## Terminal commands
+
+```
+decklink start                                              run the server
+decklink task owner:password                                asks for a new password, twice
+decklink task owner:profile handle:"Name" tagline:"Text"    either or both
+decklink db seed                                            three example links
+```
+
+In development, `cargo loco` stands for `decklink`. When its input is not a terminal,
+`owner:password` reads the password from the first line, which is what the browser tests use.
+
+## Development and release builds
+
+A development build reads templates and assets from disk. A release build has them inside the
+binary: `bun run build`, then `cargo build --release --features embedded`. Files under
+`/static/build/` have hashed names and are cached for a year.
+
+## Safety
+
+- The password is set from the terminal, at least ten characters. There is no sign-up and no
+  reset by mail.
+- Sessions are Loco's signed cookie: `HttpOnly`, `SameSite=Lax`, `Secure` in production.
+  Changing the password ends every session.
+- Loco's `forgery_protection` refuses state-changing requests from other sites.
+- Five wrong passwords from one address (one /64 network for IPv6) close the login for that
+  address for fifteen minutes, with `429`. At most two passwords are checked at a time, so a
+  flood cannot use up the server's memory.
+- A strict Content-Security-Policy: everything comes from this server, no inline script.
+- Only `http` and `https` addresses are ever stored or redirected to.

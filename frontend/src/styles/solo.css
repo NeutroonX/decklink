@@ -1,0 +1,103 @@
+/* Pages with one card pulled from the deck: log in, add, edit and the dead link. */
+.solo {
+  height: calc(var(--u) * 752);
+
+  & .slot {
+    z-index: 12;
+  }
+
+  & .base {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0;
+  }
+
+  @media (--phone) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    margin-block: 0;
+    padding-top: 52px;
+
+    & .slot {
+      flex: none;
+    }
+
+    & .base {
+      position: relative;
+      width: auto;
+      height: calc(var(--u) * 388);
+      margin-top: auto;
+    }
+  }
+}
+
+.actions {
+  position: relative;
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: calc(var(--u) * 28);
+
+  & .tool {
+    height: 52px;
+    padding: 0 16px;
+    color: var(--ink);
+
+    &:hover {
+      color: var(--red);
+    }
+  }
+
+  @media (--phone) {
+    flex: none;
+    margin-top: 4px;
+
+    & .button {
+      flex: 1;
+    }
+  }
+}
+
+.note {
+  position: relative;
+  z-index: 13;
+  margin: 18px 0 0;
+  color: var(--quiet);
+  font-size: 15px;
+
+  @media (--phone) {
+    margin-top: 14px;
+  }
+}
+
+/* Something the owner has to put right. Not red: red means live. */
+.note.problem {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* A dead link: an empty socket and a broken wire. */
+.lost {
+  & .wire {
+    border-image: linear-gradient(
+        90deg,
+        var(--line) 0 38%,
+        transparent 38% 52%,
+        var(--line) 52%
+      )
+      1;
+  }
+
+  @media (--phone) {
+    padding-top: 28px;
+
+    & .lead-top .lead {
+      stroke-dasharray: 14 14 200;
+    }
+  }
+}

@@ -1,0 +1,151 @@
+/* List view: the deck seen from above, one card over the other. */
+.list {
+  min-height: calc(var(--u) * 752);
+  padding-top: calc(var(--u) * 119);
+
+  @media (--phone) {
+    min-height: 0;
+    padding-top: 20px;
+  }
+}
+
+/* Cards overlap, so only what is drawn takes the pointer and not the empty row around it. */
+.list .slot {
+  z-index: var(--order);
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * var(--row));
+  pointer-events: none;
+
+  /* Keeps the wire clear of the drawing: it ends where the lead begins. */
+  &::after {
+    flex: none;
+    width: calc(var(--u) * 692.1);
+    content: '';
+  }
+
+  @media (--phone) {
+    display: block;
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+.list :is(.name, .label, .face, .side, .glyph, .socket-top, .socket-side, .controls, button, input) {
+  pointer-events: auto;
+}
+
+/* Long names shrink so that 24 characters still fit. */
+.list .name {
+  font-size: calc(var(--u) * 96 * min(1, 9.8 / var(--length, 1)));
+
+  @media (--phone) {
+    display: block;
+    font-size: calc(var(--u) * 88 * min(1, 16 / var(--length, 1)));
+    line-height: calc(var(--u) * 88);
+  }
+}
+
+.list .label {
+  position: absolute;
+  top: calc(50% + var(--u) * 56);
+  left: 0;
+
+  @media (--phone) {
+    top: calc(var(--u) * 94);
+  }
+}
+
+.wire {
+  position: relative;
+  flex: 1;
+  margin-left: calc(var(--u) * 26);
+  border: solid var(--line);
+  border-width: 2px 0 0;
+
+  /* The signal, which runs from the card to the name. */
+  &::after {
+    position: absolute;
+    inset: -3px 0 auto;
+    border: solid var(--red);
+    border-width: 4px 0 0;
+    clip-path: inset(0 0 0 calc(100% - 100% * var(--plugged)));
+    content: '';
+  }
+
+  @media (--phone) {
+    display: none;
+  }
+}
+
+.card-art {
+  position: absolute;
+  top: calc(var(--card-y) - var(--u) * 130);
+  right: calc(var(--u) * (var(--card-x) - 328));
+  width: calc(var(--u) * 716);
+  height: calc(var(--u) * 300);
+  overflow: visible;
+}
+
+/* The socket stands off along the card's own axis; plugging in moves the card the same way. */
+.socket {
+  transform: translate(calc(-0.9px * var(--gap)), calc(0.35px * var(--gap)));
+}
+
+.card {
+  transform: translate(
+    calc(-0.9px * var(--gap) * var(--plugged)),
+    calc(0.35px * var(--gap) * var(--plugged))
+  );
+}
+
+/* The wire leaves the socket to the side, and on a phone straight up to the name. */
+.lead-top {
+  display: none;
+
+  @media (--phone) {
+    display: inline;
+  }
+}
+
+.lead-side {
+  @media (--phone) {
+    display: none;
+  }
+}
+
+/* The base the deck stands on, with the wordmark engraved in its side. */
+.base {
+  position: relative;
+  height: calc(var(--u) * 105.5);
+
+  & svg {
+    position: absolute;
+    right: calc(var(--u) * (var(--card-x) - 343));
+    bottom: calc(var(--u) * -1);
+    width: calc(var(--u) * 686);
+    height: auto;
+    overflow: visible;
+  }
+
+  @media (--phone) {
+    height: calc(var(--u) * 92);
+  }
+}
+
+.base-word {
+  fill: none;
+  stroke: var(--on-solid);
+  stroke-width: 19;
+}
+
+.list .link:focus-visible {
+  outline: 0;
+
+  & .name {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+  }
+}

@@ -1,0 +1,175 @@
+/* Grid view: the same cards from the front, each above its socket.
+   --side-length is the height of a card, --q one unit of its 360 unit drawing. */
+.grid {
+  --side-length: calc(var(--u) * 392);
+  --q: calc(var(--side-length) / 360);
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 44) calc(var(--u) * 40);
+  padding-block: calc(var(--u) * 40);
+
+  @media (--phone) {
+    --side-length: calc(var(--column) / 2 - 28px);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 16px;
+    padding-block: 28px 34px;
+  }
+}
+
+.grid .slot {
+  display: block;
+  min-width: 0;
+
+  &[data-size='wide'] {
+    grid-column: span 2;
+  }
+
+  &[data-size='full'] {
+    grid-column: 1 / -1;
+  }
+
+  /* On a phone the server decides which cards take a row, so that no gap is left. */
+  @media (--phone) {
+    &:is([data-size='small'], [data-size='wide'], [data-size='full']) {
+      grid-column: auto;
+    }
+
+    &[data-row] {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.flat {
+  position: relative;
+  display: block;
+  height: calc(var(--q) * 372);
+  border: 2px solid var(--edge);
+  border-bottom: calc(var(--q) * 12) solid var(--side);
+  background: var(--face);
+  transform: translateY(calc(var(--q) * 30 * var(--plugged)));
+
+  & svg {
+    position: absolute;
+    top: -2px;
+    width: var(--side-length);
+    height: var(--side-length);
+    overflow: visible;
+  }
+
+  & .flat-bus {
+    left: -2px;
+  }
+
+  & .flat-symbol {
+    right: -2px;
+  }
+
+  /* The level part of the three tracks, which stretches with the card. */
+  & .flat-tracks {
+    left: -2px;
+    width: calc(100% + 4px);
+
+    & rect {
+      x: calc(var(--q) * var(--start));
+      y: calc(var(--q) * var(--level));
+      width: calc(100% - var(--q) * (var(--start) + var(--reach)));
+      height: calc(var(--q) * 2);
+      fill: var(--etch);
+    }
+  }
+
+  & .flat-tab {
+    top: calc(var(--q) * 358 - 2px);
+    left: calc(var(--q) * 18 - 2px);
+    width: calc(var(--q) * 156);
+    height: calc(var(--q) * 34);
+  }
+}
+
+.tab-face {
+  fill: var(--face);
+}
+
+.tab-edge {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.tab-side {
+  fill: var(--side);
+}
+
+.flat-socket {
+  position: absolute;
+  top: calc(var(--q) * 400);
+  left: calc(var(--q) * 8);
+  width: calc(var(--q) * 176);
+  height: calc(var(--q) * 38);
+  overflow: visible;
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: calc(var(--q) * 66 + var(--u) * 20);
+
+  @media (--phone) {
+    margin-top: calc(var(--q) * 66 + 12px);
+  }
+}
+
+.grid .name {
+  font-size: calc(var(--u) * 50 * min(1, 12.5 / var(--length, 1)));
+
+  @media (--phone) {
+    font-size: calc(26px * min(1, 11.5 / var(--length, 1)));
+  }
+}
+
+.grid .slot:is([data-size='wide'], [data-size='full']) .name {
+  @media not (--phone) {
+    font-size: calc(var(--u) * 50);
+  }
+}
+
+.grid .slot[data-row] .name {
+  @media (--phone) {
+    font-size: calc(26px * min(1, 19 / var(--length, 1)));
+  }
+}
+
+.grid .slot:not([data-row]) .label {
+  @media (--phone) {
+    display: none;
+  }
+}
+
+/* The base again, seen from the front. */
+.base-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: calc(var(--u) * 52);
+  min-height: 44px;
+  padding: 0 calc(var(--u) * 20);
+  background: var(--solid);
+  color: var(--on-solid-quiet);
+  font-size: 15px;
+
+  & .wordmark {
+    width: auto;
+    height: calc(var(--u) * 20);
+    min-height: 17px;
+    color: var(--on-solid);
+  }
+}

@@ -1,0 +1,8 @@
+target
+assets
+screenshots
+bun.lock
+Cargo.lock
+tests/fixtures
+e2e/report
+e2e/test-results

@@ -1,0 +1,195 @@
+.field-label {
+  display: block;
+  margin: 0 0 4px;
+  padding: 0;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.field-problem {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The big field: what you type is the name on the wire. */
+.list .slot > .field-label {
+  position: absolute;
+  top: calc(50% - var(--u) * 88);
+  left: 0;
+
+  @media (--phone) {
+    top: -25px;
+  }
+}
+
+.list .name-input {
+  flex: none;
+  min-width: 2ch;
+  max-width: calc(var(--u) * 540);
+  height: calc(var(--u) * 100);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  caret-color: var(--red);
+  field-sizing: content;
+
+  &::placeholder {
+    color: var(--line);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 0;
+  }
+
+  @media (--phone) {
+    display: inline-block;
+    max-width: calc(100% - 12px);
+    height: calc(var(--u) * 88);
+    vertical-align: top;
+  }
+}
+
+.list .name-input.password {
+  height: calc(var(--u) * 96);
+  font-size: calc(var(--u) * 150);
+  letter-spacing: 0.02em;
+
+  @media (--phone) {
+    height: calc(var(--u) * 88);
+    font-size: calc(var(--u) * 138);
+  }
+}
+
+/* Shows that the name can be typed over, until the real caret is there. */
+.caret {
+  flex: none;
+  width: calc(var(--u) * 5);
+  min-width: 3px;
+  height: calc(var(--u) * 84);
+  margin-left: calc(var(--u) * 6);
+  background: var(--red);
+
+  .name-input:focus + & {
+    visibility: hidden;
+  }
+
+  @media (--phone) {
+    display: inline-block;
+    width: 3px;
+    height: calc(var(--u) * 76);
+    margin: calc(var(--u) * 6) 0 0 4px;
+    vertical-align: top;
+  }
+}
+
+.fields {
+  position: relative;
+  z-index: 13;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 26) 24px;
+  width: min(var(--u) * 540, 100%);
+
+  & .whole-row {
+    grid-column: 1 / -1;
+  }
+
+  @media (--phone) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    margin-top: -4px;
+  }
+}
+
+.field-input {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+
+  &:focus-visible {
+    padding-top: 2px;
+    border-bottom: 4px solid var(--red);
+    outline: 0;
+  }
+}
+
+.symbols {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.symbol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--u) * 66);
+  min-height: 52px;
+  cursor: pointer;
+
+  & svg {
+    width: calc(var(--u) * 38);
+    min-width: 30px;
+    height: auto;
+    fill: currentColor;
+  }
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:hover {
+    color: var(--red);
+  }
+
+  &:has(:checked) {
+    background: var(--red);
+    color: var(--on-red);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  @media (--phone) {
+    height: 52px;
+
+    & svg {
+      width: 32px;
+    }
+  }
+}
+
+.editor .actions .button {
+  min-width: 190px;
+
+  @media (--phone) {
+    min-width: 0;
+  }
+}
+
+.editor .actions {
+  @media (--phone) {
+    margin-top: 26px;
+  }
+}
