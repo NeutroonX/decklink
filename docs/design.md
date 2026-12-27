@@ -41,7 +41,8 @@ A slot is one card with its socket, wire and name. Parts read their colours from
 | ------------------------------ | ------------------------------------------------------- |
 | `.slot`                        | at rest                                                  |
 | `.slot.link` and hover or focus| plugged in, public pages, no script                      |
-| `.slot.live`                   | plugged in, set by script (log in, add, edit)            |
+| `.plugs > .slot`               | plugged in while its `.button` is hovered or focused     |
+| `.slot.live`                   | plugged in, set by script (edit)                         |
 | `.slot.held`                   | red and pulled out, on the arrange screen                |
 | `.slot.off`                    | hidden from visitors, grey with the light off            |
 
@@ -202,8 +203,8 @@ With nothing held it says "Select a card to edit it" and offers "Log out". On a 
 
 ### One card
 
-`<main class="list solo">` for the login page, `list solo editor` for add and edit,
-`list solo lost` for a dead link. One slot, then the form, then the base with the closed deck
+`<main class="list solo plugs">` for the login page, `list solo editor plugs` for adding,
+`list solo editor` for editing, `list solo lost` for a dead link. One slot, then the form, then the base with the closed deck
 (`wide-only` around it on add and edit).
 
 ```html

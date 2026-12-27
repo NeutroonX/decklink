@@ -44,7 +44,8 @@
 /* The card is lit. */
 .slot:is(.live, .held),
 .link:hover,
-:not(:has(> .link:hover)) > .link:focus-visible {
+:not(:has(> .link:hover)) > .link:focus-visible,
+.plugs:has(.button:is(:hover, :focus-visible)) > .slot {
   --face: var(--red);
   --edge: var(--red);
   --side: var(--red-shade);
@@ -57,7 +58,8 @@
 /* It is plugged in as well: the signal runs through the socket and the wire. */
 .slot.live,
 .link:hover,
-:not(:has(> .link:hover)) > .link:focus-visible {
+:not(:has(> .link:hover)) > .link:focus-visible,
+.plugs:has(.button:is(:hover, :focus-visible)) > .slot {
   --socket: var(--red);
   --socket-edge: var(--red-shade);
   --socket-side: var(--red-shade);
