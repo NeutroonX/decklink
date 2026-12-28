@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -126 680 680">
+  <defs>
+    <path id="outline" d="M0 -126L324 0L0 126L-169.2 60.2L-185.4 66.5L-322.2 13.3L-306 7L-324 0ZM-324 0L-306 7L-306 25L-324 18ZM-322.2 13.3L-185.4 66.5L-185.4 84.5L-322.2 31.3ZM-185.4 66.5L-169.2 60.2L-169.2 78.2L-185.4 84.5ZM-169.2 60.2L0 126L0 144L-169.2 78.2ZM0 126L324 0L324 18L0 144Z" />
+    <g id="card">
+      <use href="#outline" fill="#980400" />
+      <path fill="#e10600" d="M0 -126L324 0L0 126L-169.2 60.2L-185.4 66.5L-322.2 13.3L-306 7L-324 0Z" />
+    </g>
+    <mask id="below" maskUnits="userSpaceOnUse" x="-324" y="-126" width="648" height="270">
+      <path fill="#fff" d="M-324 -126H324V144H-324Z" />
+      <use href="#outline" y="-115" />
+    </mask>
+  </defs>
+  <use href="#card" />
+  <g mask="url(#below)" transform="translate(0 205)"><use href="#card" /></g>
+  <g mask="url(#below)" transform="translate(0 410)"><use href="#card" /></g>
+</svg>
