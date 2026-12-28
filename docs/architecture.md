@@ -207,7 +207,8 @@ binary: `bun run build`, then `cargo build --release --features embedded`. Files
   address for fifteen minutes, with `429`. At most two passwords are checked at a time, so a
   flood cannot use up the server's memory.
 - `X-Forwarded-For` counts only when the connection comes from this machine, where the proxy runs.
-  Nobody else can pretend to be another visitor.
+  Nobody else can pretend to be another visitor. On Vercel the proxy is another machine and the only
+  way in, so `ONLY_BEHIND_PROXY=true` lets the header count there.
 - The server does not start in production without its three settings, or with a session secret of
   less than 32 characters.
 - A strict Content-Security-Policy: everything comes from this server, no inline script.

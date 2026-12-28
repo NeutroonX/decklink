@@ -49,6 +49,11 @@ server:
         Strict-Transport-Security: max-age=31536000
         X-Content-Type-Options: nosniff
 
+settings:
+  # Only "true" on a host whose own proxy is the only way to this server, such as Vercel. Then
+  # X-Forwarded-For counts although the proxy is another machine.
+  only_behind_proxy: <%= get_env(name="ONLY_BEHIND_PROXY", default="false") %>
+
 # There are no background jobs. This is the mode that needs no queue.
 workers:
   mode: BackgroundAsync
