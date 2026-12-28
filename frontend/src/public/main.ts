@@ -1,7 +1,8 @@
-// The page is complete without this script. It adds the arrow keys, moves the hero cards, and lights
-// up the name of the machine.
+// The page is complete without this script. It adds the arrow keys, moves the hero cards, lights up the
+// name of the machine, and counts the visit.
 
 import { runHero } from './hero';
+import { countVisit } from './visit';
 
 const cards = [...document.querySelectorAll<HTMLAnchorElement>('.link')];
 
@@ -47,6 +48,9 @@ document.addEventListener('keydown', (event) => {
 
 const hero = document.querySelector<HTMLElement>('.hero');
 if (hero) runHero(hero);
+
+// The login page and a dead link have this script too, but they are not the deck.
+if (document.querySelector('main:not(.solo)')) countVisit();
 
 document.addEventListener('click', ({ target }) => {
   if (!(target instanceof Element)) return;
