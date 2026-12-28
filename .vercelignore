@@ -1,0 +1,19 @@
+# Vercel does not look at .gitignore here. Upload only what the build needs.
+/*
+!/Cargo.toml
+!/Cargo.lock
+!/Dockerfile.vercel
+!/.dockerignore
+!/package.json
+!/bun.lock
+!/vercel.json
+!/assets
+/assets/static/build
+!/config
+!/e2e
+/e2e/*
+!/e2e/package.json
+!/frontend
+!/migration
+!/src
+node_modules

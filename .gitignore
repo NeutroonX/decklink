@@ -3,7 +3,8 @@
 /assets/static/build
 node_modules/
 
-# databases and secrets
+# databases, secrets and the link to Vercel
+/.vercel
 *.sqlite
 *.sqlite-*
 .env
