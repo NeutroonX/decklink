@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext } from '@playwright/test';
+import { profile } from './server';
 
 export type Link = {
   id: number;
@@ -76,8 +77,43 @@ export async function emptyDeck(owner: APIRequestContext): Promise<void> {
   }
 }
 
-/** Puts the deck back to the example links, never visited. */
+/** Decides how visitors see the deck. */
+export async function showAs(owner: APIRequestContext, view: 'list' | 'grid'): Promise<void> {
+  const answer = await owner.put('/console/api/view', { data: { view } });
+  expect(answer.status()).toBe(204);
+}
+
+export type HeroCard = Pick<Link, 'url' | 'label' | 'symbol'> & {
+  title: string;
+  text: string;
+  action: string;
+};
+
+/** Every field as long as it may be. */
+export const longestHero: HeroCard = {
+  label: 'WITH ALL 20 LETTERS.',
+  title: 'The longest title that a card above the links can have today',
+  text: 'A text that goes on for as long as the rules let it go on, which is a hundred and twenty characters for each one of thes',
+  url: 'https://example.com/post',
+  action: 'Read all of it on my other site',
+  symbol: 'pen',
+};
+
+type Page = typeof profile & { hero: HeroCard[] };
+
+async function changePage(owner: APIRequestContext, changes: Partial<Page>): Promise<void> {
+  const answer = await owner.patch('/console/api/page', { data: changes });
+  expect(answer.status()).toBe(204);
+}
+
+/** Puts these cards above the links. */
+export const showHero = (owner: APIRequestContext, hero: HeroCard[]): Promise<void> =>
+  changePage(owner, { hero });
+
+/** Puts the deck back to a list of the example links, never visited, with the words of the profile. */
 export async function resetDeck(owner: APIRequestContext): Promise<void> {
   await emptyDeck(owner);
+  await showAs(owner, 'list');
+  await changePage(owner, { ...profile, hero: [] });
   for (const link of examples) await addLink(owner, link);
 }

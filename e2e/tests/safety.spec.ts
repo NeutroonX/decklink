@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addLink, longest, readDeck } from '../support/deck';
+import { addLink, longest, readDeck, showAs } from '../support/deck';
 import { cards } from '../support/deck-page';
 import { expect, ownerTest, test } from '../support/fixtures';
 import { address, profile } from '../support/server';
@@ -20,18 +20,17 @@ async function expectQuiet(page: Page, screens: string[]): Promise<void> {
   expect(problems).toEqual([]);
 }
 
-test('the pages for visitors load only files of this site', async ({ page }) => {
-  await expectQuiet(page, ['/', '/?view=grid', '/?theme=black', '/console/login']);
+test('the pages for visitors load only files of this site', async ({ page, owner }) => {
+  await expectQuiet(page, ['/', '/?theme=black', '/console/login']);
+  await showAs(owner, 'grid');
+  await expectQuiet(page, ['/']);
 });
 
 ownerTest('the pages for the owner load only files of this site', async ({ page, owner }) => {
   const [link] = await readDeck(owner);
-  await expectQuiet(page, [
-    '/console',
-    '/console?view=grid',
-    '/console/links/new',
-    `/console/links/${link?.id}/edit`,
-  ]);
+  await expectQuiet(page, ['/console', '/console/links/new', `/console/links/${link?.id}/edit`]);
+  await showAs(owner, 'grid');
+  await expectQuiet(page, ['/console']);
 });
 
 test('the icons and the picture for sharing exist', async ({ page }) => {
@@ -99,8 +98,9 @@ ownerTest('shows markup in a name or a small text as it was typed', async ({ pag
   const label = '<i>&amp;</i>';
   const { id } = await addLink(owner, { ...longest, name, label });
 
-  for (const view of ['list', 'grid']) {
-    await page.goto(`/?view=${view}`);
+  for (const view of ['list', 'grid'] as const) {
+    await showAs(owner, view);
+    await page.goto('/');
     await expect(cards(page).last()).toContainText(name);
     await expect(cards(page).last()).toHaveAccessibleName(`${name}, ${label}`);
   }

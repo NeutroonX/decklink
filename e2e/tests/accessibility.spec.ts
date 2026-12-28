@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { readDeck } from '../support/deck';
+import { readDeck, showAs } from '../support/deck';
 import { expect, ownerTest, test } from '../support/fixtures';
 
 /** How far around a control its focus may show, in pixels. */
@@ -61,27 +61,33 @@ async function expectAccessible(page: Page): Promise<void> {
   }
 }
 
-for (const [name, address] of [
-  ['the deck as a list', '/?view=list'],
-  ['the deck as a grid', '/?view=grid'],
-  ['a dead link', '/nothing-here'],
-  ['the login page', '/console/login'],
+for (const [name, address, view] of [
+  ['the deck as a list', '/', 'list'],
+  ['the deck as a grid', '/', 'grid'],
+  ['a dead link', '/nothing-here', 'list'],
+  ['the login page', '/console/login', 'list'],
 ] as const) {
-  test(`${name} has a heading, named controls and a visible focus`, async ({ page }) => {
+  test(`${name} has a heading, named controls and a visible focus`, async ({ page, owner }) => {
+    await showAs(owner, view);
     await page.goto(address);
     await expectAccessible(page);
   });
 }
 
-for (const [name, address] of [
-  ['the arrange screen as a list', '/console?view=list'],
-  ['the arrange screen as a grid', '/console?view=grid'],
-  ['the form for a new link', '/console/links/new'],
+for (const [name, address, view] of [
+  ['the arrange screen as a list', '/console', 'list'],
+  ['the arrange screen as a grid', '/console', 'grid'],
+  ['the form for the page', '/console/page', 'list'],
+  ['the form for a new link', '/console/links/new', 'list'],
 ] as const) {
-  ownerTest(`${name} has a heading, named controls and a visible focus`, async ({ page }) => {
-    await page.goto(address);
-    await expectAccessible(page);
-  });
+  ownerTest(
+    `${name} has a heading, named controls and a visible focus`,
+    async ({ page, owner }) => {
+      await showAs(owner, view);
+      await page.goto(address);
+      await expectAccessible(page);
+    },
+  );
 }
 
 ownerTest(

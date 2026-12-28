@@ -6,4 +6,8 @@ export const password = 'only-for-the-browser-tests';
 export const profile = {
   handle: 'Robin & "Friends"',
   tagline: "Photos, <threads> and a friend's books.",
+  badge: '//Robin',
+  intro_title: 'WHOAMI',
+  intro_text: 'Somebody who <builds> things & writes about them.',
+  note: 'SYS.NOTE // Made <by hand> & with care.',
 };

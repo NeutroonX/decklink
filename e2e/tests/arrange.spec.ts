@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expectArranged, grip, hold, press, showGrid, stored } from '../support/console-page';
-import { addLink, emptyDeck, fillDeck, longest } from '../support/deck';
+import { addLink, emptyDeck, fillDeck, longest, showAs } from '../support/deck';
 import { card, cards, follow, tool } from '../support/deck-page';
 import { expect, ownerTest as test } from '../support/fixtures';
 import { boxOf, carry, drag, pick } from '../support/pointer';
@@ -18,9 +18,9 @@ async function expectOrder(page: Page, names: string[]): Promise<void> {
 const expectBlack = (page: Page): Promise<void> =>
   expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
-/** How wide a card is for visitors, in the grid. */
+/** How wide a card is for visitors, who see the grid. */
 async function publicWidth(page: Page, name: string): Promise<number> {
-  await page.goto('/?view=grid');
+  await page.goto('/');
   return (await boxOf(card(page, name))).width;
 }
 
@@ -73,7 +73,8 @@ test('moves a card with the arrow keys on its dots', async ({ page }) => {
   await expectOrder(page, ['Reddit', 'Instagram', 'Goodreads']);
 });
 
-test('gives a card another width', async ({ page }) => {
+test('gives a card another width', async ({ page, owner }) => {
+  await showAs(owner, 'grid');
   const before = await publicWidth(page, 'Reddit');
 
   await page.goto('/console');
@@ -101,16 +102,24 @@ test('shows how often a card was followed', async ({ page }) => {
   await expect(page.getByText('No visits yet')).toHaveCount(2);
 });
 
-test('shares the view and the theme with the public page', async ({ page }) => {
+test('shares the theme with the public page', async ({ page }) => {
   await page.goto('/');
   await pick(tool(page, 'Switch to black'));
   await expectBlack(page);
   await page.goto('/console');
   await expectBlack(page);
+});
 
-  await showGrid(page);
+test('decides how visitors see the deck', async ({ page }) => {
+  await stored(page, () => showGrid(page));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.context().clearCookies();
   await page.goto('/');
-  await expect(tool(page, 'Grid')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('main')).toHaveClass('grid');
 });
 
 test('switches the theme on the arrange screen', async ({ page, isMobile }) => {
@@ -123,8 +132,9 @@ test('switches the theme on the arrange screen', async ({ page, isMobile }) => {
 
 test('starts an empty deck with the place for a new link', async ({ page, owner }) => {
   await emptyDeck(owner);
-  for (const view of ['list', 'grid']) {
-    await page.goto(`/console?view=${view}`);
+  for (const view of ['list', 'grid'] as const) {
+    await showAs(owner, view);
+    await page.goto('/console');
     await expect(page.getByRole('link', { name: 'Add a link' })).toBeVisible();
     await expectArranged(page, []);
   }
