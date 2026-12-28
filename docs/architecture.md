@@ -5,16 +5,16 @@ The owner signs in with a password and adds, edits and arranges the cards.
 
 One Rust binary serves everything. There is no separate frontend server.
 
-| Part            | Choice                                             |
-| --------------- | -------------------------------------------------- |
-| Server          | Loco 1.4 (Axum 0.8, SeaORM 2, Tera 2)              |
-| Database        | SQLite, one file                                   |
-| Public pages    | Tera templates, plain CSS, a few lines of script   |
-| Owner's console | Svelte 5 and TypeScript, mounted in a Tera page    |
-| Build           | Bun and Vite, output embedded in the binary        |
+| Part            | Choice                                           |
+| --------------- | ------------------------------------------------ |
+| Server          | Loco 1.4 (Axum 0.8, SeaORM 2, Tera 2)            |
+| Database        | SQLite, one file                                 |
+| Public pages    | Tera templates, plain CSS, a few lines of script |
+| Owner's console | Svelte 5 and TypeScript, mounted in a Tera page  |
+| Build           | Bun and Vite, output embedded in the binary      |
 
 The public page works with scripts off. Hovering, focusing and the opening of the
-deck are CSS. Script only adds the arrow keys.
+deck are CSS. Script only adds the arrow keys and tidies the address after a switch.
 
 ## Folders
 
@@ -33,7 +33,7 @@ frontend/src/
   styles/            the design language as CSS, shared by Tera and Svelte
   public/            script for the public page
   console/           the owner's Svelte screens
-  shared/            code both use
+  shared/            the console's code without a screen: requests, order, layout
 tests/               Rust tests; fixtures/art.json is the approved artwork
 e2e/                 browser tests, on PC and phone sizes
 deploy/              Caddy and systemd files
@@ -63,12 +63,12 @@ A thirteenth, `key`, is only drawn on the login page.
 
 **owners** holds exactly one row:
 
-| Column          | Rule                                                                 |
-| --------------- | -------------------------------------------------------------------- |
-| `handle`        | 1 to 32 characters, the page's title                                 |
-| `tagline`       | 0 to 80 characters, one line under it                                |
-| `password_hash` | Argon2, null until the owner sets a password                         |
-| `session_key`   | random, replaced with every new password; a session carries it       |
+| Column          | Rule                                                           |
+| --------------- | -------------------------------------------------------------- |
+| `handle`        | 1 to 32 characters, the page's title                           |
+| `tagline`       | 0 to 80 characters, one line under it                          |
+| `password_hash` | Argon2, null until the owner sets a password                   |
+| `session_key`   | random, replaced with every new password; a session carries it |
 
 The first migration creates the row with the handle `[YOUR HANDLE]`. `cargo loco db seed`
 adds three example links.
@@ -82,6 +82,7 @@ Public
 | `GET /`           | the deck                                                                  |
 | `GET /go/{slug}`  | `302` to the link and one more click; hidden or unknown is the `404` page |
 | `GET /robots.txt` | keeps crawlers out of `/go/` and `/console`                               |
+| `GET /_health`    | `200` while the server runs, for whoever watches it                       |
 | anything else     | the "Signal lost" page with status `404`                                  |
 
 A click is counted once per real visit: `HEAD` requests and prefetches are not counted.
@@ -89,37 +90,45 @@ The redirect carries `Cache-Control: no-store` and no referrer path.
 
 Owner
 
-| Route                          | Answer                                                 |
-| ------------------------------ | ------------------------------------------------------ |
-| `GET /console/login`           | the login page; `303` to `/console` when signed in     |
-| `POST /console/login`          | form field `password`; `303` to `/console`, or `401`   |
-| `POST /console/logout`         | `303` to `/`                                           |
-| `GET /console`                 | arrange the deck                                       |
-| `GET /console/links/new`       | add a link                                             |
-| `GET /console/links/{id}/edit` | edit a link                                            |
+| Route                          | Answer                                                      |
+| ------------------------------ | ----------------------------------------------------------- |
+| `GET /console/login`           | the login page; `303` to `/console` when signed in          |
+| `POST /console/login`          | form field `password`; `303` to `/console`, `401`, or `429` |
+| `POST /console/logout`         | `303` to `/`                                                |
+| `GET /console`                 | arrange the deck                                            |
+| `GET /console/links/new`       | add a link                                                  |
+| `GET /console/links/{id}/edit` | edit a link                                                 |
 
 Signed out, the console pages answer `303` to `/console/login`.
 
 API, JSON, owner only (`401` with `{"error":"signed_out"}` otherwise)
 
-| Route                            | Body                                    | Answer                      |
-| -------------------------------- | --------------------------------------- | --------------------------- |
-| `POST /console/api/links`        | `name url label symbol`                 | `201` and the link          |
-| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden` | `200` and the link       |
-| `DELETE /console/api/links/{id}` |                                         | `204`                       |
-| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once        | `204`, or `409` if it differs from the deck |
+| Route                            | Body                                       | Answer                                      |
+| -------------------------------- | ------------------------------------------ | ------------------------------------------- |
+| `POST /console/api/links`        | `name url label symbol`                    | `201` and the link                          |
+| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden` | `200` and the link                          |
+| `DELETE /console/api/links/{id}` |                                            | `204`                                       |
+| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once           | `204`, or `409` if it differs from the deck |
 
 Input that breaks a rule answers `422` with one message per field:
 `{"errors":{"url":"Use a web address, like https://example.com."}}`.
-An unknown id answers `404` with `{"error":"not_found"}`.
+An unknown id answers `404` with `{"error":"not_found"}`, an order for another deck `409` with
+`{"error":"conflict"}`, and a body that cannot be read `400` with `{"error":"bad_request"}`. A body
+over 64 KB is refused with `413`.
 
 A link in JSON:
 
 ```json
 {
-  "id": 1, "name": "Instagram", "slug": "instagram",
-  "url": "https://www.instagram.com/you", "label": "Photos",
-  "symbol": "camera", "size": "small", "hidden": false, "clicks": 128
+  "id": 1,
+  "name": "Instagram",
+  "slug": "instagram",
+  "url": "https://www.instagram.com/you",
+  "label": "Photos",
+  "symbol": "camera",
+  "size": "small",
+  "hidden": false,
+  "clicks": 128
 }
 ```
 
@@ -138,14 +147,15 @@ write the same cookies.
 
 `assets/views/`
 
-| File               | Receives                                                              |
-| ------------------ | --------------------------------------------------------------------- |
-| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`             |
-| `deck.html`        | layout, `owner {handle, tagline}`, `slots`, `opening`                 |
-| `not_found.html`   | layout, `owner`, `stack`                                              |
-| `login.html`       | layout, `error` (text or none), `stack`                               |
-| `console.html`     | layout, `screen` (`arrange` or `editor`), `data`                      |
-| `macros/deck.html` | the drawing: `card`, `socket`, `flat`, `base`                         |
+| File               | Receives                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`                           |
+| `deck.html`        | layout, `owner {handle, tagline}`, `slots`, `opening`                              |
+| `not_found.html`   | layout, `owner`, `stack`                                                           |
+| `login.html`       | layout, `error` (text or none), `stack`                                            |
+| `console.html`     | layout, `screen` (`arrange` or `editor`), `data`                                   |
+| `macros/deck.html` | components for the drawing: `card`, `from_above`, `from_the_front`, `base`, `icon` |
+| `macros/page.html` | components for the header: the title, the view and theme links                     |
 
 - `slots`: one per visible link, in order: `{name, href, label, symbol, size, row, depth, order, length}`.
   `symbol` is that symbol's entry from `art.symbols`. `row` is true when the card takes a
@@ -182,7 +192,7 @@ In development, `cargo loco` stands for `decklink`. When its input is not a term
 
 A development build reads templates and assets from disk. A release build has them inside the
 binary: `bun run build`, then `cargo build --release --features embedded`. Files under
-`/static/build/` have hashed names and are cached for a year.
+`/static/build/assets/` have hashed names and are cached for a year.
 
 ## Safety
 
@@ -194,5 +204,9 @@ binary: `bun run build`, then `cargo build --release --features embedded`. Files
 - Five wrong passwords from one address (one /64 network for IPv6) close the login for that
   address for fifteen minutes, with `429`. At most two passwords are checked at a time, so a
   flood cannot use up the server's memory.
+- `X-Forwarded-For` counts only when the connection comes from this machine, where the proxy runs.
+  Nobody else can pretend to be another visitor.
+- The server does not start in production without its three settings, or with a session secret of
+  less than 32 characters.
 - A strict Content-Security-Policy: everything comes from this server, no inline script.
 - Only `http` and `https` addresses are ever stored or redirected to.
