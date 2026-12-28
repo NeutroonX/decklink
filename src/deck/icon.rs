@@ -13,7 +13,6 @@ struct Icon {
 pub struct Icons {
     list: Icon,
     grid: Icon,
-    theme: Icon,
     dots: Icon,
     back: Icon,
     next: Icon,
@@ -28,10 +27,6 @@ pub const ICONS: Icons = Icons {
     grid: Icon {
         line: "M12 12H42V42H12ZM54 12H84V42H54ZM12 54H42V84H12ZM54 54H84V84H54Z",
         solid: "",
-    },
-    theme: Icon {
-        line: "M12 48A36 36 0 1 0 84 48A36 36 0 1 0 12 48ZM48 12V84",
-        solid: "M48 12A36 36 0 0 1 48 84Z",
     },
     dots: Icon {
         line: "",

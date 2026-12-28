@@ -11,6 +11,11 @@
     margin-bottom: calc(var(--u) * 60);
   }
 
+  /* What the Tab key reaches stops above the bar with the button. */
+  & section :is(input, textarea, summary, button) {
+    scroll-margin-bottom: 100px;
+  }
+
   & h2 {
     margin: 0;
     font-size: 21px;
@@ -120,6 +125,28 @@
 
   &:hover {
     color: var(--red);
+  }
+}
+
+/* One of a few, each with its name beside it. */
+.choices {
+  display: flex;
+  gap: 32px;
+
+  & label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  & input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--red);
   }
 }
 

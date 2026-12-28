@@ -1,4 +1,4 @@
-use axum::http::header::{CACHE_CONTROL, SET_COOKIE};
+use axum::http::header::{CACHE_CONTROL, COOKIE, SET_COOKIE};
 
 use decklink::models::{
     hero::{Hero, HeroCard},
@@ -66,6 +66,7 @@ async fn the_page_carries_the_owners_words_and_its_own_address() {
                 intro_text: Some("Somebody.".to_string()),
                 note: Some("NOTE // By hand.".to_string()),
                 hero: None,
+                theme: None,
             },
         )
         .await
@@ -91,31 +92,28 @@ async fn a_visitor_starts_with_a_white_list_and_gets_no_cookie() {
 }
 
 #[tokio::test]
-async fn the_theme_is_remembered() {
+async fn the_owner_picks_the_theme_of_every_page() {
     let site = Site::open().await;
-    site.browser.get("/?theme=black").await;
-    let page = site.browser.get("/").await;
-    page.assert_text_contains(r#"data-theme="black""#);
-    assert_eq!(page.maybe_header(SET_COOKIE), None);
-}
-
-#[tokio::test]
-async fn a_visitor_cannot_change_the_view() {
-    let site = Site::open().await;
-    let page = site.browser.get("/?view=grid").await;
-    page.assert_text_contains(r#"class="list""#);
-    assert_eq!(page.maybe_header(SET_COOKIE), None);
-}
-
-#[tokio::test]
-async fn the_deck_opens_on_a_plain_visit_only() {
-    let site = Site::open().await;
-    let opens = async |address| {
-        let page = site.browser.get(address).await.text();
-        page.contains("data-opening")
+    let changes = PageChanges {
+        theme: Some("black".to_string()),
+        ..Default::default()
     };
-    assert!(opens("/").await);
-    assert!(!opens("/?theme=black").await);
+    let owner = site.owner().await;
+    owner.change_page(&site.ctx.db, &changes).await.unwrap();
+    for address in ["/", "/console/login", "/nothing-here"] {
+        let page = site.browser.get(address).await;
+        page.assert_text_contains(r#"data-theme="black""#);
+    }
+}
+
+#[tokio::test]
+async fn a_visitor_cannot_change_the_view_or_the_theme() {
+    let site = Site::open().await;
+    let request = site.browser.get("/?view=grid&theme=black");
+    let page = request.add_header(COOKIE, "theme=black").await;
+    page.assert_text_contains(r#"class="list""#);
+    page.assert_text_contains(r#"data-theme="white""#);
+    assert_eq!(page.maybe_header(SET_COOKIE), None);
 }
 
 #[tokio::test]

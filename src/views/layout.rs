@@ -6,9 +6,9 @@ use crate::deck::Art;
 #[derive(Serialize)]
 pub struct Layout<'a, T> {
     pub page: Page<'a>,
-    pub theme: &'static str,
-    /// How the owner shows the deck.
+    /// How the owner shows the deck, and in which colours.
     pub view: &'a str,
+    pub theme: &'a str,
     pub art: &'static Art,
     #[serde(flatten)]
     pub content: T,

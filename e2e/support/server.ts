@@ -10,4 +10,5 @@ export const profile = {
   intro_title: 'WHOAMI',
   intro_text: 'Somebody who <builds> things & writes about them.',
   note: 'SYS.NOTE // Made <by hand> & with care.',
+  theme: 'white',
 };

@@ -68,7 +68,7 @@
   {{ <page.note /> }}
 </footer>
 {% else %}
-<main class="list"{% if opening %} data-opening{% endif %}>
+<main class="list" data-opening>
   {% if slots %}
   <ul class="cards" role="list">
     {% for slot in slots %}

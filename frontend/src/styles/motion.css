@@ -68,7 +68,7 @@
     }
   }
 
-  /* When the page opens, but not after a switch of view or theme, the cards rise out of the base,
+  /* When the page opens, the cards rise out of the base,
      where they lie 26 units apart. On its way a card passes the places of others, so it takes no
      pointer before it has arrived at its own. */
   [data-opening] .card {

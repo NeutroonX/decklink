@@ -65,7 +65,7 @@ For the page online, see [deploy/README.md](deploy/README.md) (`sudo decklink ta
 ## Change the words on the page
 
 Log in, open "Edit page" on the arrange screen, change what you like and press "Save". There you find the
-name, the line under it, the badge, the intro, the hero cards and the footer.
+name, the line under it, the badge, the intro, the hero cards, the footer and the theme (white or black).
 
 The words can be set from the terminal as well:
 

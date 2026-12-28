@@ -21,7 +21,7 @@ async function expectQuiet(page: Page, screens: string[]): Promise<void> {
 }
 
 test('the pages for visitors load only files of this site', async ({ page, owner }) => {
-  await expectQuiet(page, ['/', '/?theme=black', '/console/login']);
+  await expectQuiet(page, ['/', '/console/login']);
   await showAs(owner, 'grid');
   await expectQuiet(page, ['/']);
 });

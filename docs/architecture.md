@@ -75,6 +75,7 @@ page. The console guesses the symbol from the address (`frontend/src/shared/symb
 | `hero`          | JSON: 0 to 8 hero cards, always saved together                 |
 | `note`          | 0 to 240 characters at the foot of the page                    |
 | `view`          | `list` or `grid`: how every visitor sees the deck              |
+| `theme`         | `white` or `black`: the colours of every page                  |
 | `password_hash` | Argon2, null until the owner sets a password                   |
 | `session_key`   | random, replaced with every new password; a session carries it |
 
@@ -116,14 +117,14 @@ Signed out, the console pages answer `303` to `/console/login`.
 
 API, JSON, owner only (`401` with `{"error":"signed_out"}` otherwise)
 
-| Route                            | Body                                                           | Answer                                      |
-| -------------------------------- | -------------------------------------------------------------- | ------------------------------------------- |
-| `PUT /console/api/view`          | `{"view":"grid"}`, or `list`                                   | `204`                                       |
-| `PATCH /console/api/page`        | any of `handle tagline badge intro_title intro_text hero note` | `204`                                       |
-| `POST /console/api/links`        | `name url label symbol`                                        | `201` and the link                          |
-| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden`                     | `200` and the link                          |
-| `DELETE /console/api/links/{id}` |                                                                | `204`                                       |
-| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once                               | `204`, or `409` if it differs from the deck |
+| Route                            | Body                                                                 | Answer                                      |
+| -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
+| `PUT /console/api/view`          | `{"view":"grid"}`, or `list`                                         | `204`                                       |
+| `PATCH /console/api/page`        | any of `handle tagline badge intro_title intro_text hero note theme` | `204`                                       |
+| `POST /console/api/links`        | `name url label symbol`                                              | `201` and the link                          |
+| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden`                           | `200` and the link                          |
+| `DELETE /console/api/links/{id}` |                                                                      | `204`                                       |
+| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once                                     | `204`, or `409` if it differs from the deck |
 
 Input that breaks a rule answers `422` with one message per field:
 `{"errors":{"url":"Use a web address, like https://example.com."}}`.
@@ -152,25 +153,23 @@ A link in JSON:
 The view belongs to the owner. The arrange screen saves it with `PUT /console/api/view`, and every
 visitor gets it. The public page has no switch for it.
 
-The theme belongs to the visitor. The cookie `theme` (`white`, `black`) keeps it for one year,
-`SameSite=Lax`. Any page accepts `?theme=`; the server uses the value and stores it. The default is
-`white`. The server writes the theme on `<html data-theme="white">`, so there is no flash. On the
-public page the switch is a plain link. In the console it changes the page in place and writes the
-same cookie.
+The theme belongs to the owner as well: `white`, the default, or `black`. It is picked on the "Edit
+page" screen and saved with the words. The server writes it on `<html data-theme="white">` of every
+page, so there is no flash.
 
 ## Templates
 
 `assets/views/`
 
-| File               | Receives                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------- |
-| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`                                          |
-| `deck.html`        | layout, `owner {handle, tagline, badge, note}`, `intro {title, text}`, `hero`, `slots`, `opening` |
-| `not_found.html`   | layout, `owner`, `stack`                                                                          |
-| `login.html`       | layout, `error` (text or none), `stack`                                                           |
-| `console.html`     | layout, `screen` (`arrange`, `page` or `editor`), `data`                                          |
-| `macros/deck.html` | components for the drawing: `card`, `from_above`, `from_the_front`, `base`, `icon`                |
-| `macros/page.html` | components for the header, the theme link and the note at the foot                                |
+| File               | Receives                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`                               |
+| `deck.html`        | layout, `owner {handle, tagline, badge, note}`, `intro {title, text}`, `hero`, `slots` |
+| `not_found.html`   | layout, `owner`, `stack`                                                               |
+| `login.html`       | layout, `error` (text or none), `stack`                                                |
+| `console.html`     | layout, `screen` (`arrange`, `page` or `editor`), `data`                               |
+| `macros/deck.html` | components for the drawing: `card`, `from_above`, `from_the_front`, `base`, `icon`     |
+| `macros/page.html` | components for the header and the note at the foot                                     |
 
 - `owner.badge` is text in dots, `{text, width, height, panel, lit}` from `src/deck/matrix.rs`, or none.
   `owner.note` is `{label, text}`: what stands before the first `//` is the label, in dots too.
@@ -183,7 +182,6 @@ same cookie.
 - `slots` is empty for a new deck.
 - `stack`: up to three symbols for the closed deck, bottom first, so the first link is on top.
 - `art`: the shape of `tests/fixtures/art.json`.
-- `opening`: true on a plain visit, false when the visitor only switched the theme.
 - `data`: JSON for the Svelte screen, already escaped for a `<script>` element.
 - `page.url`: the absolute address of the page, from `server.host` in the config.
 - `asset(path="src/styles/main.css")`: the built URL of a frontend entry, from Vite's manifest
@@ -192,7 +190,7 @@ same cookie.
   `/static/build/<path>` and logs one warning, so the server and its tests run without Bun.
 
 `data` for `arrange`: `{"view": "list", "links": [Link], "art": Art}`.
-`data` for `page`: `{"page": {handle, tagline, badge, intro_title, intro_text, hero, note}, "art": Art}`.
+`data` for `page`: `{"page": {handle, tagline, badge, intro_title, intro_text, hero, note, theme}, "art": Art}`.
 `data` for `editor`: `{"link": Link | null, "stack": [symbol name], "art": Art}`, where
 `stack` leaves out the link being edited.
 

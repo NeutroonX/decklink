@@ -34,7 +34,6 @@ async fn home(State(ctx): State<AppContext>, frame: Frame) -> Result<Response> {
         intro: (&frame.owner).into(),
         hero: frame.owner.hero.0.iter().map(Into::into).collect(),
         slots: slots(&links),
-        opening: !frame.preferences.is_switched(),
     };
     frame.show("deck.html", &frame.owner.handle, content)
 }

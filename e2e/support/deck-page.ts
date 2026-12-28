@@ -10,10 +10,6 @@ export const card = (page: Page, name: string): Locator =>
 /** The card as it is drawn in the list, away from its name. */
 export const drawing = (page: Page, name: string): Locator => card(page, name).locator('svg');
 
-/** The switch at the top of the public page. */
-export const tool = (page: Page, name: string): Locator =>
-  page.getByRole('navigation', { name: 'Theme' }).getByRole('link', { name });
-
 /** The name of the machine, on the base of the list or in the bar under the grid. */
 export const machine = (page: Page): Locator => page.locator('.base-word, .base-bar .wordmark');
 

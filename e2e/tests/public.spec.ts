@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { emptyDeck, examples, fillDeck, readDeck, showAs } from '../support/deck';
-import { card, cards, drawing, follow, machine, settled, tool } from '../support/deck-page';
+import { card, cards, drawing, follow, machine, settled } from '../support/deck-page';
 import { expect, test } from '../support/fixtures';
 import { boxOf, pick } from '../support/pointer';
 import { profile } from '../support/server';
@@ -125,21 +125,6 @@ test('the name of the machine turns red under the pointer and after a click', as
   }
 });
 
-test('switches to black and remembers it', async ({ page }) => {
-  const background = page.locator('html');
-  await page.goto('/');
-  await expect(background).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-
-  await pick(tool(page, 'Switch to black'));
-  await expect(background).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-
-  await page.goto('/');
-  await expect(background).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-
-  await pick(tool(page, 'Switch to white'));
-  await expect(background).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-});
-
 test('arrow keys pick a card and Enter opens it', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('ArrowDown');
@@ -216,9 +201,6 @@ test.describe('without JavaScript', () => {
   test('the deck, its switch and its links work', async ({ page }) => {
     await page.goto('/');
     await expect(cards(page)).toHaveText(names);
-
-    await pick(tool(page, 'Switch to black'));
-    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
     await pick(card(page, 'Reddit'));
     await expect(page).toHaveURL('https://www.reddit.com/');

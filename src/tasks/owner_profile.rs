@@ -48,6 +48,7 @@ impl Task for OwnerProfile {
             intro_text: word("intro_text"),
             note: word("note"),
             hero: None,
+            theme: None,
         };
 
         update_tables(&ctx.db).await?;

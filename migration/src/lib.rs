@@ -5,6 +5,7 @@ pub use sea_orm_migration::prelude::*;
 mod m20261227_000001_owners;
 mod m20261227_000002_links;
 mod m20261228_000003_page;
+mod m20261228_000004_theme;
 
 pub struct Migrator;
 
@@ -15,6 +16,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261227_000001_owners::Migration),
             Box::new(m20261227_000002_links::Migration),
             Box::new(m20261228_000003_page::Migration),
+            Box::new(m20261228_000004_theme::Migration),
         ]
     }
 }

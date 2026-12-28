@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expectArranged, grip, hold, press, showGrid, stored } from '../support/console-page';
 import { addLink, emptyDeck, fillDeck, longest, showAs } from '../support/deck';
-import { card, cards, follow, tool } from '../support/deck-page';
+import { card, cards, follow } from '../support/deck-page';
 import { expect, ownerTest as test } from '../support/fixtures';
 import { boxOf, carry, drag, pick } from '../support/pointer';
 
@@ -14,9 +14,6 @@ async function expectOrder(page: Page, names: string[]): Promise<void> {
   await expect(page).toHaveURL('/');
   await expect(cards(page)).toHaveText(names.map((name) => new RegExp(name)));
 }
-
-const expectBlack = (page: Page): Promise<void> =>
-  expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
 /** How wide a card is for visitors, who see the grid. */
 async function publicWidth(page: Page, name: string): Promise<number> {
@@ -102,14 +99,6 @@ test('shows how often a card was followed', async ({ page }) => {
   await expect(page.getByText('No visits yet')).toHaveCount(2);
 });
 
-test('shares the theme with the public page', async ({ page }) => {
-  await page.goto('/');
-  await pick(tool(page, 'Switch to black'));
-  await expectBlack(page);
-  await page.goto('/console');
-  await expectBlack(page);
-});
-
 test('decides how visitors see the deck', async ({ page }) => {
   await stored(page, () => showGrid(page));
   await page.reload();
@@ -120,14 +109,6 @@ test('decides how visitors see the deck', async ({ page }) => {
   await page.context().clearCookies();
   await page.goto('/');
   await expect(page.locator('main')).toHaveClass('grid');
-});
-
-test('switches the theme on the arrange screen', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a phone has no room for this switch');
-  await press(page, 'Switch to black');
-  await expectBlack(page);
-  await page.goto('/');
-  await expectBlack(page);
 });
 
 test('starts an empty deck with the place for a new link', async ({ page, owner }) => {

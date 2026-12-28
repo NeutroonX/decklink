@@ -7,18 +7,16 @@ use axum::{
 use loco_rs::prelude::*;
 use serde::Serialize;
 
-use super::preferences::Preferences;
 use crate::{
     deck::art,
     models::owners,
     views::layout::{Layout, Page},
 };
 
-/// What every page needs besides its own content: whose page it is, where it is, the visitor's
-/// theme, and the templates.
+/// What every page needs besides its own content: whose page it is, where it is, and the
+/// templates.
 pub struct Frame {
     pub owner: owners::Model,
-    pub preferences: Preferences,
     /// The address of the site, without a slash at the end.
     host: String,
     path: String,
@@ -32,7 +30,6 @@ impl FromRequestParts<AppContext> for Frame {
         let ViewEngine(templates) = ViewEngine::from_request_parts(parts, ctx).await?;
         Ok(Self {
             owner: owners::Model::the_owner(&ctx.db).await?,
-            preferences: Preferences::of(parts),
             host: ctx.config.server.host.trim_end_matches('/').to_string(),
             path: parts.uri.path().to_string(),
             templates,
@@ -62,13 +59,13 @@ impl Frame {
                 description: &self.owner.tagline,
                 url: &format!("{}{}", self.host, self.path),
             },
-            theme: self.preferences.theme(),
+            theme: &self.owner.theme,
             view: &self.owner.view,
             art: art(),
             content,
         };
         let caching = (CACHE_CONTROL, HeaderValue::from_static("private, no-cache"));
         let html = format::view(&*self.templates, template, page)?;
-        Ok((self.preferences.cookies(), [caching], html).into_response())
+        Ok(([caching], html).into_response())
     }
 }

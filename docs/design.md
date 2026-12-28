@@ -8,7 +8,7 @@
    the wire, and the name lights up. Holding a card pulls it out. An empty place is a dashed
    outline.
 3. **One colour.** White, black and red. Red only ever means live, so problems are written in black.
-   The black theme swaps white and black.
+   The black theme swaps white and black; the owner picks it for the whole page.
 4. **One typeface.** Stack Sans Notch, whose cuts echo the notches on the cards. The name of a link
    is the biggest thing on the page.
 5. **One unit.** The drawing is measured in `--u`, 1px in a window of 1440 by 900. A larger or
@@ -69,8 +69,8 @@ forth.
 
 **List** shows the deck from above. The wire runs from the name to the socket; on a phone it goes up
 to the name, or to the small text under it. The base comes last, at the bottom, and a small deck
-grows up from it. When the page opens, the cards rise out of the base, but not after a switch of the
-theme. On pages with one card, the first three cards of the deck lie closed on the base.
+grows up from it. When the page opens, the cards rise out of the base.
+On pages with one card, the first three cards of the deck lie closed on the base.
 
 **Grid** shows the same cards from the front, each above its socket. A card takes one, two or three
 of three columns. A phone has two columns, and `data-row` marks the cards that take a whole row
@@ -119,16 +119,16 @@ tied to it with `aria-describedby` and `aria-invalid`; a problem with the whole 
 
 ## Words on the screens
 
-| Screen         | Title             | Line under it                                  | Actions                                        |
-| -------------- | ----------------- | ---------------------------------------------- | ---------------------------------------------- |
-| Deck           | the handle        | the tagline                                    | theme                                          |
-| Dead link      | the handle        | the tagline                                    | theme, "See all links"                         |
-| Log in         | Log in            | Only you can change this deck.                 | "Back to the deck" ("Back" on a phone), Log in |
-| Arrange, PC    | Arrange your deck | Drag a card to move it. Select one to edit it. | List, Grid, Edit page, theme, Done, Log out    |
-| Arrange, phone | Arrange           | Drag the dots to move a card. Tap it to edit.  | List, Grid, Edit page, Done, Log out           |
-| Edit page      | Edit page         | The words and the cards around your links.     | Back, theme, Save                              |
-| Add            | Add a link        | Fill in the card, then plug it in.             | Cancel, theme, "Add to deck"                   |
-| Edit           | Edit link         | Your changes show on the card.                 | Cancel, theme, Save, Hide or Show, Remove      |
+| Screen         | Title             | Line under it                                           | Actions                                        |
+| -------------- | ----------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| Deck           | the handle        | the tagline                                             | none                                           |
+| Dead link      | the handle        | the tagline                                             | "See all links"                                |
+| Log in         | Log in            | Only you can change this deck.                          | "Back to the deck" ("Back" on a phone), Log in |
+| Arrange, PC    | Arrange your deck | Drag a card to move it. Select one to edit it.          | List, Grid, Edit page, Done, Log out           |
+| Arrange, phone | Arrange           | Drag the dots to move a card. Tap it to edit.           | List, Grid, Edit page, Done, Log out           |
+| Edit page      | Edit page         | The words, the cards and the colours around your links. | Back, Save                                     |
+| Add            | Add a link        | Fill in the card, then plug it in.                      | Cancel, "Add to deck"                          |
+| Edit           | Edit link         | Your changes show on the card.                          | Cancel, Save, Hide or Show, Remove             |
 
 The dead link shows the name "Signal lost" with the small text "No such link".
 

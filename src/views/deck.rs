@@ -12,7 +12,6 @@ pub struct DeckPage<'a> {
     pub intro: Intro<'a>,
     pub hero: Vec<HeroCard<'a>>,
     pub slots: Vec<Slot<'a>>,
-    pub opening: bool,
 }
 
 /// For `not_found.html`.

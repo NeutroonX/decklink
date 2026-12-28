@@ -21,7 +21,6 @@
   {%- if owner.badge %}
   <p class="badge">{{ <deck.lettering text={owner.badge} /> }}</p>
   {%- endif %}
-  <nav class="toolbar" aria-label="Theme">{{ <page.theme_link /> }}</nav>
 </header>
 {%- endcomponent page.masthead %}
 
@@ -33,11 +32,3 @@
   {{- owner.note.text }}</p>
 {%- endif %}
 {%- endcomponent page.note %}
-
-{# The address has no path, so the visitor stays on the page they are on. #}
-{% component page.theme_link(on_phones: bool = true, @theme: string) %}
-{%- set other = "white" if theme == "black" else "black" -%}
-<a class="tool{% if not on_phones %} wide-only{% endif %}" href="?theme={{ other }}" aria-label="Switch to {{ other }}">
-  {{ <deck.icon name="theme" /> }}
-</a>
-{%- endcomponent page.theme_link %}

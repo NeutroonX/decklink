@@ -13,7 +13,6 @@
   import Icon from './drawing/Icon.svelte';
   import { glide, reveal } from './motion';
   import PlaceForNew from './PlaceForNew.svelte';
-  import ThemeSwitch from './ThemeSwitch.svelte';
 
   let { view: shown, links, art }: ArrangeData = $props();
 
@@ -130,7 +129,6 @@
         <Icon icon={{ line: '', solid: art.symbols.pen.shape }} />
         <span class="wide-only">Edit page</span>
       </a>
-      <ThemeSwitch icon={art.icons.theme} />
       <a class="button small" href="/">Done</a>
     </nav>
   </header>

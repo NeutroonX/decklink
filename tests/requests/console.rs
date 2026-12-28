@@ -148,6 +148,7 @@ async fn the_page_editor_starts_with_what_is_stored() {
             "intro_text": "",
             "hero": [],
             "note": "",
+            "theme": "white",
         })
     );
 }

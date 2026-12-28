@@ -90,24 +90,8 @@ main {
     column-gap: 12px;
   }
 
-  & .toolbar {
-    z-index: 1;
-    grid-area: 1 / 2;
-    justify-self: end;
-    height: 38px;
-
-    @media (--phone) {
-      height: 44px;
-    }
-  }
-
-  /* The badge may be wider than the switch above it, so the title gets the whole row. */
   & .title {
     grid-area: 1 / 1 / auto / -1;
-
-    @media (--phone) {
-      padding-right: 44px;
-    }
   }
 
   /* On a phone it breaks into two lines beside the badge. */

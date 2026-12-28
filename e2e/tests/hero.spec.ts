@@ -117,3 +117,17 @@ ownerTest('the owner changes the words and the cards of the page', async ({ page
   await page.goto('/');
   await expect(page.locator('.hero-title')).toHaveText(['My post']);
 });
+
+ownerTest('the owner picks the theme for every visitor', async ({ page }) => {
+  const background = page.locator('html');
+  await page.goto('/console/page');
+  await expect(page.getByLabel('White')).toBeChecked();
+  await pick(page.getByLabel('Black'));
+  await expect(background).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await pick(page.getByRole('button', { name: 'Save' }));
+  await expect(page.getByText('Saved.')).toBeVisible();
+
+  await page.context().clearCookies();
+  await page.goto('/');
+  await expect(background).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});

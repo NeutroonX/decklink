@@ -30,6 +30,8 @@ pub struct PageChanges {
     pub hero: Option<Hero>,
     /// The text at the foot of the page.
     pub note: Option<String>,
+    /// The colours of every page.
+    pub theme: Option<String>,
 }
 
 #[async_trait]
@@ -92,6 +94,7 @@ impl Model {
             &mut owner.intro_text,
         );
         check("note", &new.note, note, &mut owner.note);
+        check("theme", &new.theme, theme, &mut owner.theme);
         if let Some(hero) = &new.hero {
             owner.hero = Set(hero.checked(&mut errors));
         }
@@ -164,5 +167,12 @@ fn view(input: &str) -> Result<String, Message> {
     match input {
         "list" | "grid" => Ok(input.to_string()),
         _ => Err("The view is list or grid."),
+    }
+}
+
+fn theme(input: &str) -> Result<String, Message> {
+    match input {
+        "white" | "black" => Ok(input.to_string()),
+        _ => Err("The theme is white or black."),
     }
 }

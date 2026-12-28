@@ -1,5 +1,5 @@
-// The page is complete without this script. It adds the arrow keys, moves the hero cards, lights up
-// the name of the machine, and tidies the address.
+// The page is complete without this script. It adds the arrow keys, moves the hero cards, and lights
+// up the name of the machine.
 
 import { runHero } from './hero';
 
@@ -53,10 +53,3 @@ document.addEventListener('click', ({ target }) => {
   const name = target.closest('.base svg > .side, .base-word, .base-bar .wordmark');
   name?.closest('.base, .base-bar')?.classList.toggle('lit');
 });
-
-// The server has stored the choice in a cookie by now. Without cookies only the address has it.
-if (navigator.cookieEnabled) {
-  const address = new URL(location.href);
-  address.searchParams.delete('theme');
-  history.replaceState(history.state, '', address);
-}

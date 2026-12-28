@@ -31,6 +31,7 @@ struct Page<'a> {
     intro_text: &'a str,
     hero: &'a Hero,
     note: &'a str,
+    theme: &'a str,
 }
 
 #[derive(Serialize)]
@@ -70,6 +71,7 @@ impl ConsolePage {
                 intro_text: &owner.intro_text,
                 hero: &owner.hero,
                 note: &owner.note,
+                theme: &owner.theme,
             },
             art: art(),
         };

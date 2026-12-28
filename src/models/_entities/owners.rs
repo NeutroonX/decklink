@@ -23,6 +23,7 @@ pub struct Model {
     pub note: String,
     #[sea_orm(column_type = "JsonBinary")]
     pub hero: Hero,
+    pub theme: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

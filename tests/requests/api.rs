@@ -240,13 +240,14 @@ async fn a_problem_on_the_page_names_the_card_and_the_field_and_nothing_is_store
     let good = json!({"title": "One", "url": "example.com", "symbol": "pen"});
     let bad = json!({"label": "caf\u{e9}", "url": "javascript:alert(1)", "symbol": "key"});
     assert_eq!(
-        send(json!({"handle": "", "note": "New", "hero": [good, bad]})).await,
+        send(json!({"handle": "", "note": "New", "theme": "red", "hero": [good, bad]})).await,
         json!({"errors": {
             "handle": "The handle cannot be empty.",
             "hero.1.label": "The label can only have plain letters, digits and signs.",
             "hero.1.title": "Give the card a title.",
             "hero.1.url": "Use a web address, like https://example.com.",
             "hero.1.symbol": "Pick one of the symbols.",
+            "theme": "The theme is white or black.",
         }})
     );
     assert_eq!(

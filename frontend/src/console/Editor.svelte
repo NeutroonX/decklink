@@ -9,7 +9,6 @@
   import Field from './Field.svelte';
   import { Form } from './form.svelte';
   import SymbolPicker from './SymbolPicker.svelte';
-  import ThemeSwitch from './ThemeSwitch.svelte';
 
   let { link, stack, art }: EditorData = $props();
 
@@ -70,7 +69,6 @@
     </div>
     <nav class="toolbar">
       <a class="tool" href="/console" aria-disabled={sending} onclick={cancel}>Cancel</a>
-      <ThemeSwitch icon={art.icons.theme} />
     </nav>
   </header>
 

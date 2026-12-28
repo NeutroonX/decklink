@@ -111,7 +111,7 @@ export interface Art {
   };
   plus: { shape: string; placement: string };
   symbols: Record<SymbolName, SymbolArt>;
-  icons: Record<'list' | 'grid' | 'theme' | 'dots' | 'back' | 'next' | 'plus', IconArt>;
+  icons: Record<'list' | 'grid' | 'dots' | 'back' | 'next' | 'plus', IconArt>;
   wordmark: { view_box: string; shape: string };
 }
 
@@ -141,6 +141,7 @@ export interface PageFields {
   intro_text: string;
   hero: HeroCard[];
   note: string;
+  theme: Theme;
 }
 
 export interface PageData {

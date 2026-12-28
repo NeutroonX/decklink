@@ -1,4 +1,4 @@
-<!-- Everything around the links: the words of the page and the hero cards, saved together. -->
+<!-- Everything around the links: the words, the hero cards and the theme, saved together. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { changePage } from '../shared/api';
@@ -8,9 +8,13 @@
   import { Form } from './form.svelte';
   import { HeroDraft } from './hero.svelte';
   import HeroFields from './HeroFields.svelte';
-  import ThemeSwitch from './ThemeSwitch.svelte';
 
   const MOST_CARDS = 8;
+
+  const themes = [
+    { name: 'white', text: 'White' },
+    { name: 'black', text: 'Black' },
+  ] as const;
 
   let { page, art }: PageData = $props();
 
@@ -20,6 +24,15 @@
   const form = new Form();
   let problems = $derived(form.problems);
   let isSaved = $state(false);
+
+  // The screen shows the theme that is picked, before it is saved.
+  $effect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = words.theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper'));
+  });
 
   const settle = (field: string) => () => delete problems[field];
 
@@ -53,11 +66,10 @@
   <header class="header">
     <div>
       <h1 class="title">Edit page</h1>
-      <p class="tagline">The words and the cards around your links.</p>
+      <p class="tagline">The words, the cards and the colours around your links.</p>
     </div>
     <nav class="toolbar">
       <a class="tool" href="/console">Back</a>
-      <ThemeSwitch icon={art.icons.theme} />
     </nav>
   </header>
 
@@ -158,6 +170,18 @@
             problem={problems['note']}
             oninput={settle('note')}
           />
+        </div>
+      </section>
+
+      <section>
+        <h2 id="theme">Theme</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="theme">
+          {#each themes as { name, text } (name)}
+            <label>
+              <input type="radio" name="theme" value={name} bind:group={words.theme} />
+              {text}
+            </label>
+          {/each}
         </div>
       </section>
 
