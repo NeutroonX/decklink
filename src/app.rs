@@ -64,6 +64,8 @@ impl Hooks for App {
         AppRoutes::empty()
             .add_route(controllers::deck::routes())
             .add_route(controllers::session::routes())
+            .add_route(controllers::console::routes())
+            .add_route(controllers::api::routes())
             .add_route(Routes::new().add("/_health", get(monitoring::health)))
     }
 

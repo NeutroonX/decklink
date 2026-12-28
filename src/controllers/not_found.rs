@@ -6,7 +6,9 @@ use axum::{
 };
 use loco_rs::prelude::*;
 
+use super::api::{self, Problem};
 use crate::{
+    caching,
     extractors::frame::Frame,
     models::links,
     views::deck::{NotFoundPage, stack},
@@ -18,9 +20,13 @@ pub async fn answer(State(ctx): State<AppContext>, request: Request) -> Response
     respond(&mut parts, &ctx).await
 }
 
-/// The "Signal lost" page.
+/// JSON from the API, and the "Signal lost" page everywhere else.
 pub async fn respond(parts: &mut Parts, ctx: &AppContext) -> Response {
-    page(parts, ctx).await.into_response()
+    if api::answers(parts.uri.path()) {
+        caching::never(Problem::NotFound.into_response()).await
+    } else {
+        page(parts, ctx).await.into_response()
+    }
 }
 
 async fn page(parts: &mut Parts, ctx: &AppContext) -> Result<(StatusCode, Response)> {
