@@ -3,7 +3,7 @@ use serde::Serialize;
 use super::{deck::stack_names, link::Link};
 use crate::{
     deck::{Art, art},
-    models::links,
+    models::{hero::Hero, links, owners},
 };
 
 /// For `console.html`. Svelte draws the screen from `data`.
@@ -14,8 +14,28 @@ pub struct ConsolePage {
 }
 
 #[derive(Serialize)]
-struct Arrange {
+struct Arrange<'a> {
+    /// How visitors see the deck.
+    view: &'a str,
     links: Vec<Link>,
+    art: &'static Art,
+}
+
+/// What the owner can change around the links.
+#[derive(Serialize)]
+struct Page<'a> {
+    handle: &'a str,
+    tagline: &'a str,
+    badge: &'a str,
+    intro_title: &'a str,
+    intro_text: &'a str,
+    hero: &'a Hero,
+    note: &'a str,
+}
+
+#[derive(Serialize)]
+struct PageEditor<'a> {
+    page: Page<'a>,
     art: &'static Art,
 }
 
@@ -27,13 +47,34 @@ struct Editor {
 }
 
 impl ConsolePage {
-    pub fn arrange(deck: Vec<links::Model>) -> serde_json::Result<Self> {
+    pub fn arrange(view: &str, deck: Vec<links::Model>) -> serde_json::Result<Self> {
         let data = Arrange {
+            view,
             links: deck.into_iter().map(Link::from).collect(),
             art: art(),
         };
         Ok(Self {
             screen: "arrange",
+            data: script_json(&data)?,
+        })
+    }
+
+    /// The form for everything around the links.
+    pub fn page(owner: &owners::Model) -> serde_json::Result<Self> {
+        let data = PageEditor {
+            page: Page {
+                handle: &owner.handle,
+                tagline: &owner.tagline,
+                badge: &owner.badge,
+                intro_title: &owner.intro_title,
+                intro_text: &owner.intro_text,
+                hero: &owner.hero,
+                note: &owner.note,
+            },
+            art: art(),
+        };
+        Ok(Self {
+            screen: "page",
             data: script_json(&data)?,
         })
     }

@@ -21,6 +21,16 @@
 </svg>
 {%- endcomponent deck.wordmark %}
 
+{# Text on a dot-matrix display: all its dots, and the lit ones over them. Small text has only those. #}
+{% component deck.lettering(text: map, small: bool = false) -%}
+<svg class="lettering{% if small %} small{% endif %}" role="img" aria-label="{{ text.text }}" viewBox="0 0 {{ text.width }} {{ text.height }}" preserveAspectRatio="xMinYMid">
+  {%- if not small %}
+  <path class="dots" d="{{ text.panel }}" />
+  {%- endif %}
+  <path class="lit" d="{{ text.lit }}" />
+</svg>
+{%- endcomponent deck.lettering %}
+
 {# What tells two cards apart, the same from above and from the front. #}
 {% component deck.symbol(symbol: map, @art: map) -%}
 <path class="etch" d="{{ symbol.etching }}" />

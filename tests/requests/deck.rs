@@ -1,5 +1,10 @@
 use axum::http::header::{CACHE_CONTROL, SET_COOKIE};
 
+use decklink::models::{
+    hero::{Hero, HeroCard},
+    owners::PageChanges,
+};
+
 use crate::support::Site;
 
 /// Where the cards on a page lead, from the first to the last.
@@ -24,15 +29,13 @@ async fn both_views_show_the_cards_in_the_order_of_the_deck() {
     for name in ["Instagram", "Reddit", "Goodreads"] {
         site.add(name).await;
     }
-    for address in ["/?view=list", "/?view=grid"] {
-        let page = site.browser.get(address).await.text();
-        assert_eq!(
-            cards(&page),
-            ["instagram", "reddit", "goodreads"],
-            "{address}"
-        );
+    for view in ["list", "grid"] {
+        site.show_as(view).await;
+        let page = site.browser.get("/").await.text();
+        assert!(page.contains(&format!(r#"class="{view}""#)));
+        assert_eq!(cards(&page), ["instagram", "reddit", "goodreads"], "{view}");
         for text in ["Instagram", "Reddit", "Goodreads", "Threads"] {
-            assert!(page.contains(text), "{text} in {address}");
+            assert!(page.contains(text), "{text} in the {view}");
         }
     }
 }
@@ -53,12 +56,28 @@ async fn the_page_carries_the_owners_words_and_its_own_address() {
     let site = Site::open().await;
     let owner = site.owner().await;
     owner
-        .set_profile(&site.ctx.db, Some("Vee"), Some("Only the good parts."))
+        .change_page(
+            &site.ctx.db,
+            &PageChanges {
+                handle: Some("Vee".to_string()),
+                tagline: Some("Only the good parts.".to_string()),
+                badge: Some("//Vee".to_string()),
+                intro_title: Some("Who is this".to_string()),
+                intro_text: Some("Somebody.".to_string()),
+                note: Some("NOTE // By hand.".to_string()),
+                hero: None,
+            },
+        )
         .await
         .unwrap();
     let page = site.browser.get("/").await.text();
     assert!(page.contains("<title>Vee</title>"));
-    assert!(page.contains("Only the good parts."));
+    assert!(page.contains(r#"content="Only the good parts.""#));
+    assert!(page.contains(r#"aria-label="//Vee""#));
+    assert!(page.contains(r#"aria-label="NOTE""#));
+    assert!(page.contains("By hand."));
+    assert!(page.contains("<h2>Who is this</h2>"));
+    assert!(page.contains("<p>Somebody.</p>"));
     assert!(page.contains(&format!("{}/", site.ctx.config.server.host)));
 }
 
@@ -72,12 +91,19 @@ async fn a_visitor_starts_with_a_white_list_and_gets_no_cookie() {
 }
 
 #[tokio::test]
-async fn view_and_theme_are_remembered() {
+async fn the_theme_is_remembered() {
     let site = Site::open().await;
-    site.browser.get("/?view=grid&theme=black").await;
+    site.browser.get("/?theme=black").await;
     let page = site.browser.get("/").await;
     page.assert_text_contains(r#"data-theme="black""#);
-    page.assert_text_contains(r#"class="grid""#);
+    assert_eq!(page.maybe_header(SET_COOKIE), None);
+}
+
+#[tokio::test]
+async fn a_visitor_cannot_change_the_view() {
+    let site = Site::open().await;
+    let page = site.browser.get("/?view=grid").await;
+    page.assert_text_contains(r#"class="list""#);
     assert_eq!(page.maybe_header(SET_COOKIE), None);
 }
 
@@ -90,7 +116,6 @@ async fn the_deck_opens_on_a_plain_visit_only() {
     };
     assert!(opens("/").await);
     assert!(!opens("/?theme=black").await);
-    assert!(!opens("/?view=list").await);
 }
 
 #[tokio::test]
@@ -104,9 +129,40 @@ async fn a_browser_asks_again_before_it_shows_a_kept_page() {
 async fn a_hostile_name_is_only_text() {
     let site = Site::open().await;
     site.add("</script><img onerror>").await;
-    for address in ["/?view=list", "/?view=grid"] {
-        let page = site.browser.get(address).await.text();
-        assert!(page.contains("&lt;img onerror&gt;"), "{address}");
-        assert!(!page.contains("<img"), "{address}");
+    for view in ["list", "grid"] {
+        site.show_as(view).await;
+        let page = site.browser.get("/").await.text();
+        assert!(page.contains("&lt;img onerror&gt;"), "{view}");
+        assert!(!page.contains("<img"), "{view}");
     }
+}
+
+#[tokio::test]
+async fn hero_cards_stand_above_the_links_and_only_move_when_there_are_two() {
+    let site = Site::open().await;
+    let show = async |titles: &[&str]| {
+        let cards = titles.iter().map(|title| HeroCard {
+            title: (*title).to_string(),
+            url: "example.com/post".to_string(),
+            symbol: "pen".to_string(),
+            ..HeroCard::default()
+        });
+        let changes = PageChanges {
+            hero: Some(Hero(cards.collect())),
+            ..PageChanges::default()
+        };
+        let owner = site.owner().await;
+        owner.change_page(&site.ctx.db, &changes).await.unwrap();
+        site.browser.get("/").await.text()
+    };
+    assert!(!show(&[]).await.contains("hero"));
+
+    let one = show(&["<b>First</b>"]).await;
+    assert!(one.contains(r#"href="https://example.com/post""#));
+    assert!(one.contains("&lt;b&gt;First&lt;"));
+    assert!(!one.contains("hero-controls"));
+
+    let two = show(&["First", "Second"]).await;
+    assert!(two.contains("hero-controls"));
+    assert!(two.find("First") < two.find("Second"));
 }

@@ -11,18 +11,33 @@
 </header>
 {%- endcomponent page.header %}
 
-{# A switch names both choices, so the other one is not lost when the browser keeps no cookies. #}
-{% component page.view_link(name: string, text: string, @view: string, @theme: string) -%}
-<a class="tool" href="/?view={{ name }}&amp;theme={{ theme }}" aria-label="{{ text }} view"{% if name == view %} aria-current="true"{% endif %}>
-  {{ <deck.icon name /> }}
-  <span class="wide-only">{{ text }}</span>
-</a>
-{%- endcomponent page.view_link %}
+{# The top of the owner's page: who it is, a line about them, and a badge in dots. #}
+{% component page.masthead(@owner: map) -%}
+<header class="masthead">
+  <h1 class="title">{{ owner.handle }}</h1>
+  {%- if owner.tagline %}
+  <p class="tagline">{{ owner.tagline }}</p>
+  {%- endif %}
+  {%- if owner.badge %}
+  <p class="badge">{{ <deck.lettering text={owner.badge} /> }}</p>
+  {%- endif %}
+  <nav class="toolbar" aria-label="Theme">{{ <page.theme_link /> }}</nav>
+</header>
+{%- endcomponent page.masthead %}
+
+{# What the owner has to say at the foot of the page. #}
+{% component page.note(@owner: map) -%}
+{%- if owner.note.text %}
+<p class="foot-note">
+  {%- if owner.note.label %}{{ <deck.lettering text={owner.note.label} small={true} /> }}<span class="slashes">//</span> {% endif %}
+  {{- owner.note.text }}</p>
+{%- endif %}
+{%- endcomponent page.note %}
 
 {# The address has no path, so the visitor stays on the page they are on. #}
-{% component page.theme_link(on_phones: bool = true, @view: string, @theme: string) %}
+{% component page.theme_link(on_phones: bool = true, @theme: string) %}
 {%- set other = "white" if theme == "black" else "black" -%}
-<a class="tool{% if not on_phones %} wide-only{% endif %}" href="?view={{ view }}&amp;theme={{ other }}" aria-label="Switch to {{ other }}">
+<a class="tool{% if not on_phones %} wide-only{% endif %}" href="?theme={{ other }}" aria-label="Switch to {{ other }}">
   {{ <deck.icon name="theme" /> }}
 </a>
 {%- endcomponent page.theme_link %}

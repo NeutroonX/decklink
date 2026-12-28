@@ -7,7 +7,8 @@ use crate::deck::Art;
 pub struct Layout<'a, T> {
     pub page: Page<'a>,
     pub theme: &'static str,
-    pub view: &'static str,
+    /// How the owner shows the deck.
+    pub view: &'a str,
     pub art: &'static Art,
     #[serde(flatten)]
     pub content: T,

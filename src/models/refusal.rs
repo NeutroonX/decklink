@@ -1,6 +1,6 @@
 //! Why a change was not saved.
 
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 
 use loco_rs::Error;
 use sea_orm::{ActiveValue, DbErr};
@@ -47,11 +47,15 @@ impl From<Refusal> for Error {
 
 /// One message for each field that breaks its rule.
 #[derive(Debug, Default, PartialEq, Eq, Serialize)]
-pub struct FieldErrors(BTreeMap<&'static str, Message>);
+pub struct FieldErrors(BTreeMap<Cow<'static, str>, Message>);
 
 impl FieldErrors {
     pub fn of(field: &'static str, message: Message) -> Self {
-        Self(BTreeMap::from([(field, message)]))
+        Self(BTreeMap::from([(field.into(), message)]))
+    }
+
+    pub fn add(&mut self, field: impl Into<Cow<'static, str>>, message: Message) {
+        self.0.insert(field.into(), message);
     }
 
     /// Puts new input through its rule. The checked text goes into the column, a broken rule is
@@ -65,9 +69,7 @@ impl FieldErrors {
     ) {
         match input.map(rule) {
             Some(Ok(text)) => *column = ActiveValue::Set(text),
-            Some(Err(message)) => {
-                self.0.insert(field, message);
-            }
+            Some(Err(message)) => self.add(field, message),
             None => {}
         }
     }

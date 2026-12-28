@@ -50,7 +50,7 @@ async fn a_stranger_gets_nowhere_in_the_console() {
     let site = Site::open().await;
     let link = site.add("Reddit").await;
     let routes = owners_routes(&site, link.id);
-    assert_eq!(routes.len(), 7, "{routes:?}");
+    assert_eq!(routes.len(), 10, "{routes:?}");
 
     for (method, address) in routes {
         let answer = site.browser.method(method.clone(), &address).await;

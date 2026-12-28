@@ -79,6 +79,12 @@ impl Site {
         link.change(&self.ctx.db, &hidden).await.unwrap()
     }
 
+    /// Lets every visitor see the deck this way.
+    pub async fn show_as(&self, view: &str) {
+        let owner = self.owner().await;
+        owner.set_view(&self.ctx.db, view).await.unwrap();
+    }
+
     pub async fn deck(&self) -> Vec<links::Model> {
         links::Model::deck(&self.ctx.db).await.unwrap()
     }

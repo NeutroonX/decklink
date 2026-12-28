@@ -1,8 +1,9 @@
-//! The links and the owner, with their rules.
+//! The links, the owner and what the owner put on the page, with their rules.
 
 use migration::{Migrator, MigratorTrait};
 use sea_orm::{DatabaseConnection, DbErr};
 
+pub mod hero;
 pub mod links;
 pub mod owners;
 pub mod refusal;

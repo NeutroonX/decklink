@@ -31,6 +31,8 @@ async fn home(State(ctx): State<AppContext>, frame: Frame) -> Result<Response> {
     let links = links::Model::visible(&ctx.db).await?;
     let content = DeckPage {
         owner: (&frame.owner).into(),
+        intro: (&frame.owner).into(),
+        hero: frame.owner.hero.0.iter().map(Into::into).collect(),
         slots: slots(&links),
         opening: !frame.preferences.is_switched(),
     };

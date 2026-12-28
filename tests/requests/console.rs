@@ -25,6 +25,7 @@ async fn the_owner_arranges_every_card_also_the_hidden_ones() {
     assert_eq!(
         screen_data(&page.text()),
         json!({
+            "view": "list",
             "links": [
                 {
                     "id": reddit.id,
@@ -129,4 +130,24 @@ async fn no_page_of_the_console_is_kept() {
         let page = site.browser.get(address).await;
         page.assert_header(CACHE_CONTROL, "no-store");
     }
+}
+
+#[tokio::test]
+async fn the_page_editor_starts_with_what_is_stored() {
+    let site = Site::open_as_owner().await;
+    let page = site.browser.get("/console/page").await;
+    page.assert_text_contains("<title>Edit page - ");
+    page.assert_text_contains(r#"data-screen="page""#);
+    assert_eq!(
+        screen_data(&page.text())["page"],
+        json!({
+            "handle": "[YOUR HANDLE]",
+            "tagline": "My photos, my threads, my bookshelf.",
+            "badge": "",
+            "intro_title": "",
+            "intro_text": "",
+            "hero": [],
+            "note": "",
+        })
+    );
 }

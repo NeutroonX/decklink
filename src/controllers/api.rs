@@ -9,6 +9,7 @@ use crate::{
     extractors::{body::Body, link::AnyLink, owner::SignedIn},
     models::{
         links::{self, LinkChanges, NewLink},
+        owners::PageChanges,
         refusal::Refusal,
     },
     views::link::Link,
@@ -17,6 +18,8 @@ use crate::{
 pub fn routes() -> Routes {
     Routes::new()
         .prefix("/console/api")
+        .add("/view", put(show))
+        .add("/page", patch(change_page))
         .add("/links", post(add))
         .add("/links/order", put(reorder))
         .add("/links/{id}", patch(change).delete(remove))
@@ -26,6 +29,32 @@ pub fn routes() -> Routes {
 /// True for an address that is answered in JSON, even when there is nothing.
 pub fn answers(path: &str) -> bool {
     path.starts_with("/console/api/")
+}
+
+#[derive(Deserialize)]
+struct Shown {
+    view: String,
+}
+
+/// Changes how visitors see the deck.
+#[debug_handler]
+async fn show(
+    CurrentUser(owner): SignedIn,
+    State(ctx): State<AppContext>,
+    Body(shown): Body<Shown>,
+) -> Result<StatusCode, Problem> {
+    owner.set_view(&ctx.db, &shown.view).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[debug_handler]
+async fn change_page(
+    CurrentUser(owner): SignedIn,
+    State(ctx): State<AppContext>,
+    Body(changes): Body<PageChanges>,
+) -> Result<StatusCode, Problem> {
+    owner.change_page(&ctx.db, &changes).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[debug_handler]

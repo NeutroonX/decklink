@@ -14,6 +14,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix("/console")
         .add("/", get(arrange))
+        .add("/page", get(page))
         .add("/links/new", get(add))
         .add("/links/{id}/edit", get(edit))
         .layer(map_response(caching::never))
@@ -22,8 +23,14 @@ pub fn routes() -> Routes {
 #[debug_handler]
 async fn arrange(_: SignedIn, State(ctx): State<AppContext>, frame: Frame) -> Result<Response> {
     let deck = links::Model::deck(&ctx.db).await?;
-    let content = ConsolePage::arrange(deck)?;
+    let content = ConsolePage::arrange(&frame.owner.view, deck)?;
     frame.show("console.html", &frame.title("Arrange your deck"), content)
+}
+
+#[debug_handler(state = AppContext)]
+async fn page(_: SignedIn, frame: Frame) -> Result<Response> {
+    let content = ConsolePage::page(&frame.owner)?;
+    frame.show("console.html", &frame.title("Edit page"), content)
 }
 
 #[debug_handler]

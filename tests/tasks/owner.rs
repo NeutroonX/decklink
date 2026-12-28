@@ -66,12 +66,18 @@ async fn the_profile_is_set_from_the_terminal() {
         "owner:profile",
         "handle:Vee",
         "tagline:One line, two: parts",
+        "badge://Vee",
+        "intro_title:Who is this",
+        "note:NOTE // By hand.",
     ];
     let done = task(&site.ctx.config.database.uri, &arguments, "");
     assert!(done.status.success(), "{}", text(&done.stderr));
     let owner = site.owner().await;
     assert_eq!(owner.handle, "Vee");
     assert_eq!(owner.tagline, "One line, two: parts");
+    assert_eq!(owner.badge, "//Vee");
+    assert_eq!(owner.intro_title, "Who is this");
+    assert_eq!(owner.note, "NOTE // By hand.");
 }
 
 #[tokio::test]
@@ -80,6 +86,15 @@ async fn the_profile_command_asks_for_something_to_change() {
     let refused = task(&site.ctx.config.database.uri, &["owner:profile"], "");
     assert!(!refused.status.success());
     assert!(text(&refused.stderr).contains("Say what to change"));
+}
+
+#[tokio::test]
+async fn the_profile_command_names_a_word_it_does_not_know() {
+    let site = Site::open().await;
+    let arguments = ["owner:profile", "tag:Hello"];
+    let refused = task(&site.ctx.config.database.uri, &arguments, "");
+    assert!(!refused.status.success());
+    assert!(text(&refused.stderr).contains("There is no tag."));
 }
 
 /// On a new server the owner may set the password before the server has ever started.

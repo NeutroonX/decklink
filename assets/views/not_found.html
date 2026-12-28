@@ -3,9 +3,7 @@
 {% block sharing %}<meta name="robots" content="noindex" />{% endblock sharing %}
 
 {% block page %}
-{% <page.header title={owner.handle} line={owner.tagline}> %}
-<nav class="toolbar" aria-label="View">{{ <page.theme_link /> }}</nav>
-{% </page.header> %}
+{{ <page.masthead /> }}
 
 <main class="list solo lost">
   <div class="slot">

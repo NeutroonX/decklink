@@ -235,7 +235,7 @@ fn label(input: &str) -> Result<String, Message> {
     trimmed(input, 24, "Keep the small text to 24 characters.")
 }
 
-fn known_symbol(input: &str) -> Result<String, Message> {
+pub(super) fn known_symbol(input: &str) -> Result<String, Message> {
     if symbol::is_for_links(input) {
         Ok(input.to_string())
     } else {
@@ -252,7 +252,7 @@ fn size(input: &str) -> Result<String, Message> {
 }
 
 /// Only web pages are stored, so a card can never start a script or a program.
-fn web_address(input: &str) -> Result<String, Message> {
+pub(super) fn web_address(input: &str) -> Result<String, Message> {
     let address = match Url::parse(input) {
         Err(ParseError::RelativeUrlWithoutBase) => without_scheme(input),
         parsed => parsed.ok(),

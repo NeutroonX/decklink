@@ -1,13 +1,44 @@
 {% extends "layout.html" %}
 
 {% block page %}
-{% <page.header title={owner.handle} line={owner.tagline}> %}
-<nav class="toolbar" aria-label="View">
-  {{ <page.view_link name="list" text="List" /> }}
-  {{ <page.view_link name="grid" text="Grid" /> }}
-  {{ <page.theme_link /> }}
-</nav>
-{% </page.header> %}
+{{ <page.masthead /> }}
+
+{% if intro.title or intro.text or hero %}
+<div class="opener">
+  {% if intro.title or intro.text %}
+  <section class="intro">
+    {% if intro.title %}<h2>{{ intro.title }}</h2>{% endif %}
+    {% if intro.text %}<p>{{ intro.text }}</p>{% endif %}
+  </section>
+  {% endif %}
+  {% if hero %}
+  <section class="hero" aria-label="Latest">
+    <ul class="hero-track" role="list">
+      {% for card in hero %}
+      <li>
+        <a class="hero-card" href="{{ card.url }}" style="--length: {{ card.length }}">
+          {% if card.label %}{{ <deck.lettering text={card.label} small={true} /> }}{% endif %}
+          <span class="hero-title">{{ card.title }}</span>
+          {% if card.text %}<span class="hero-text">{{ card.text }}</span>{% endif %}
+          {% if card.action %}<span class="hero-action">{{ card.action }} <span aria-hidden="true">→</span></span>{% endif %}
+          <svg class="hero-symbol" aria-hidden="true" viewBox="{{ art.flat.view_box }}">{{ <deck.symbol symbol={card.symbol} /> }}</svg>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {# Only the script can move the cards, so it brings these out. #}
+    {% if hero | length > 1 %}
+    <div class="hero-controls" hidden>
+      {% for card in hero %}
+      <button class="hero-place" type="button" aria-label="{{ card.title }}"></button>
+      {% endfor %}
+      <button class="hero-pause" type="button" aria-label="Pause" aria-pressed="false"></button>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
 
 {% if view == "grid" %}
 <main class="grid">
@@ -29,9 +60,12 @@
   <p class="empty">No links yet</p>
   {% endif %}
 </main>
-<footer class="base-bar">
-  {{ <deck.wordmark /> }}
-  {% if slots %}<span class="wide-only">Arrow keys to move, Enter to open</span>{% endif %}
+<footer>
+  <div class="base-bar">
+    {{ <deck.wordmark /> }}
+    {% if slots %}<span class="wide-only">Arrow keys to move, Enter to open</span>{% endif %}
+  </div>
+  {{ <page.note /> }}
 </footer>
 {% else %}
 <main class="list"{% if opening %} data-opening{% endif %}>
@@ -56,6 +90,9 @@
   {% endif %}
   {{ <deck.base /> }}
 </main>
-{% if slots %}<footer class="hint">Arrow keys to move, Enter to open</footer>{% endif %}
+<footer class="under-list">
+  {% if slots %}<p class="hint wide-only">Arrow keys to move, Enter to open</p>{% endif %}
+  {{ <page.note /> }}
+</footer>
 {% endif %}
 {% endblock page %}

@@ -14,8 +14,8 @@ use crate::{
     views::layout::{Layout, Page},
 };
 
-/// What every page needs besides its own content: whose page it is, where it is, the visitor's view
-/// and theme, and the templates.
+/// What every page needs besides its own content: whose page it is, where it is, the visitor's
+/// theme, and the templates.
 pub struct Frame {
     pub owner: owners::Model,
     pub preferences: Preferences,
@@ -63,7 +63,7 @@ impl Frame {
                 url: &format!("{}{}", self.host, self.path),
             },
             theme: self.preferences.theme(),
-            view: self.preferences.view(),
+            view: &self.owner.view,
             art: art(),
             content,
         };

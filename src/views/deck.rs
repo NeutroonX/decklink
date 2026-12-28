@@ -1,14 +1,16 @@
 use serde::Serialize;
 
 use crate::{
-    deck::{art, symbol::Symbol},
-    models::{links, owners},
+    deck::{art, matrix::Lettering, symbol::Symbol},
+    models::{hero, links, owners},
 };
 
 /// For `deck.html`.
 #[derive(Serialize)]
 pub struct DeckPage<'a> {
     pub owner: Owner<'a>,
+    pub intro: Intro<'a>,
+    pub hero: Vec<HeroCard<'a>>,
     pub slots: Vec<Slot<'a>>,
     pub opening: bool,
 }
@@ -27,10 +29,37 @@ pub struct LoginPage<'a> {
     pub stack: Vec<&'static Symbol>,
 }
 
+/// The words on the page.
 #[derive(Serialize)]
 pub struct Owner<'a> {
     handle: &'a str,
     tagline: &'a str,
+    badge: Option<Lettering<'a>>,
+    note: Note<'a>,
+}
+
+/// The text at the foot of the page. What stands before the first `//` is its label, in dots.
+#[derive(Serialize)]
+struct Note<'a> {
+    label: Option<Lettering<'a>>,
+    text: &'a str,
+}
+
+impl<'a> From<&'a str> for Note<'a> {
+    fn from(note: &'a str) -> Self {
+        note.split_once(" // ")
+            .and_then(|(label, text)| Some((Lettering::of(label)?, text)))
+            .map_or(
+                Self {
+                    label: None,
+                    text: note,
+                },
+                |(label, text)| Self {
+                    label: Some(label),
+                    text,
+                },
+            )
+    }
 }
 
 impl<'a> From<&'a owners::Model> for Owner<'a> {
@@ -38,6 +67,51 @@ impl<'a> From<&'a owners::Model> for Owner<'a> {
         Self {
             handle: &owner.handle,
             tagline: &owner.tagline,
+            badge: Lettering::of(&owner.badge),
+            note: owner.note.as_str().into(),
+        }
+    }
+}
+
+/// The few words above the links.
+#[derive(Serialize)]
+pub struct Intro<'a> {
+    title: &'a str,
+    text: &'a str,
+}
+
+impl<'a> From<&'a owners::Model> for Intro<'a> {
+    fn from(owner: &'a owners::Model) -> Self {
+        Self {
+            title: &owner.intro_title,
+            text: &owner.intro_text,
+        }
+    }
+}
+
+/// One of the large cards above the links.
+#[derive(Serialize)]
+pub struct HeroCard<'a> {
+    label: Option<Lettering<'a>>,
+    title: &'a str,
+    text: &'a str,
+    url: &'a str,
+    action: &'a str,
+    symbol: &'static Symbol,
+    /// Characters in the title, so that a long one can be set smaller.
+    length: usize,
+}
+
+impl<'a> From<&'a hero::HeroCard> for HeroCard<'a> {
+    fn from(card: &'a hero::HeroCard) -> Self {
+        Self {
+            label: Lettering::of(&card.label),
+            title: &card.title,
+            text: &card.text,
+            url: &card.url,
+            action: &card.action,
+            symbol: art().symbols.get(&card.symbol),
+            length: card.title.chars().count(),
         }
     }
 }

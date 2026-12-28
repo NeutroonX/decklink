@@ -1,4 +1,5 @@
 use axum::http::StatusCode;
+use decklink::models::hero::Hero;
 use serde_json::{Value, json};
 
 use crate::support::Site;
@@ -181,4 +182,78 @@ async fn a_body_has_at_most_64_kilobytes() {
     let link = json!({"name": "a".repeat(64 * 1024)});
     let answer = site.browser.post(LINKS).json(&link).await;
     answer.assert_status_payload_too_large();
+}
+
+#[tokio::test]
+async fn the_owner_decides_how_visitors_see_the_deck() {
+    let site = Site::open_as_owner().await;
+    let show = async |view| {
+        let view = json!({ "view": view });
+        site.browser.put("/console/api/view").json(&view).await
+    };
+    show("grid").await.assert_status(StatusCode::NO_CONTENT);
+    assert_eq!(site.owner().await.view, "grid");
+
+    let refused = show("tree").await;
+    refused.assert_status_unprocessable_entity();
+    assert_eq!(
+        refused.json::<Value>(),
+        json!({"errors": {"view": "The view is list or grid."}})
+    );
+    assert_eq!(site.owner().await.view, "grid");
+}
+
+#[tokio::test]
+async fn the_page_is_changed_in_one_go() {
+    let site = Site::open_as_owner().await;
+    let card = |title| {
+        json!({
+            "label": "LATEST POST",
+            "title": title,
+            "text": " Short ",
+            "url": "example.substack.com/p/one",
+            "action": "Open on Substack",
+            "symbol": "substack",
+        })
+    };
+    let changes = json!({"badge": "//Vee", "hero": [card("One"), card("Two")]});
+    let answer = site.browser.patch("/console/api/page").json(&changes).await;
+    answer.assert_status(StatusCode::NO_CONTENT);
+
+    let owner = site.owner().await;
+    assert_eq!(owner.badge, "//Vee");
+    assert_eq!(owner.tagline, "My photos, my threads, my bookshelf.");
+    assert_eq!(owner.hero.0.len(), 2);
+    assert_eq!(owner.hero.0[1].title, "Two");
+    assert_eq!(owner.hero.0[0].text, "Short");
+    assert_eq!(owner.hero.0[0].url, "https://example.substack.com/p/one");
+}
+
+#[tokio::test]
+async fn a_problem_on_the_page_names_the_card_and_the_field_and_nothing_is_stored() {
+    let site = Site::open_as_owner().await;
+    let send = async |changes: Value| {
+        let answer = site.browser.patch("/console/api/page").json(&changes).await;
+        answer.assert_status_unprocessable_entity();
+        answer.json::<Value>()
+    };
+    let good = json!({"title": "One", "url": "example.com", "symbol": "pen"});
+    let bad = json!({"label": "caf\u{e9}", "url": "javascript:alert(1)", "symbol": "key"});
+    assert_eq!(
+        send(json!({"handle": "", "note": "New", "hero": [good, bad]})).await,
+        json!({"errors": {
+            "handle": "The handle cannot be empty.",
+            "hero.1.label": "The label can only have plain letters, digits and signs.",
+            "hero.1.title": "Give the card a title.",
+            "hero.1.url": "Use a web address, like https://example.com.",
+            "hero.1.symbol": "Pick one of the symbols.",
+        }})
+    );
+    assert_eq!(
+        send(json!({"hero": vec![good; 9]})).await,
+        json!({"errors": {"hero": "Keep it to 8 hero cards."}})
+    );
+    let owner = site.owner().await;
+    assert_eq!(owner.note, "");
+    assert_eq!(owner.hero, Hero::default());
 }

@@ -11,6 +11,7 @@ mod etching;
 mod flat;
 mod icon;
 mod logos;
+pub mod matrix;
 mod path;
 mod socket;
 pub mod symbol;

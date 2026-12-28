@@ -3,6 +3,8 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::models::hero::Hero;
+
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize)]
 #[sea_orm(table_name = "owners")]
 pub struct Model {
@@ -14,6 +16,13 @@ pub struct Model {
     pub tagline: String,
     pub password_hash: Option<String>,
     pub session_key: String,
+    pub view: String,
+    pub badge: String,
+    pub intro_title: String,
+    pub intro_text: String,
+    pub note: String,
+    #[sea_orm(column_type = "JsonBinary")]
+    pub hero: Hero,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
