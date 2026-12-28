@@ -41,6 +41,7 @@ async fn everything_else_is_open_on_purpose() {
             "/console/logout",
             "/go/{slug}",
             "/robots.txt",
+            "/visit",
         ]
     );
 }
@@ -50,7 +51,7 @@ async fn a_stranger_gets_nowhere_in_the_console() {
     let site = Site::open().await;
     let link = site.add("Reddit").await;
     let routes = owners_routes(&site, link.id);
-    assert_eq!(routes.len(), 10, "{routes:?}");
+    assert_eq!(routes.len(), 11, "{routes:?}");
 
     for (method, address) in routes {
         let answer = site.browser.method(method.clone(), &address).await;
@@ -136,11 +137,11 @@ async fn pages_are_compressed() {
 }
 
 #[tokio::test]
-async fn crawlers_stay_out_of_the_console_and_the_redirects() {
+async fn crawlers_stay_out_of_the_console_the_redirects_and_the_count() {
     let site = Site::open().await;
     let robots = site.browser.get("/robots.txt").await;
     robots.assert_header("content-type", "text/plain; charset=utf-8");
-    robots.assert_text("User-agent: *\nDisallow: /go/\nDisallow: /console\n");
+    robots.assert_text("User-agent: *\nDisallow: /go/\nDisallow: /visit\nDisallow: /console\n");
 }
 
 #[tokio::test]

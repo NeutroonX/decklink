@@ -5,3 +5,4 @@ mod everywhere;
 mod login;
 mod not_found;
 mod redirects;
+mod visits;

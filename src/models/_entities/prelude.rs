@@ -2,3 +2,4 @@
 
 pub use super::links::Entity as Links;
 pub use super::owners::Entity as Owners;
+pub use super::visits::Entity as Visits;

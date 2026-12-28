@@ -4,3 +4,4 @@ pub mod console;
 pub mod deck;
 pub mod layout;
 pub mod link;
+pub mod visits;

@@ -1,6 +1,6 @@
 //! The JSON API behind the console. Only the owner can use it.
 
-use axum::{Json, http::StatusCode, middleware::map_response};
+use axum::{Json, extract::Query, http::StatusCode, middleware::map_response};
 use loco_rs::{controller::Routes, prelude::*};
 use serde::Deserialize;
 
@@ -11,8 +11,9 @@ use crate::{
         links::{self, LinkChanges, NewLink},
         owners::PageChanges,
         refusal::Refusal,
+        visits,
     },
-    views::link::Link,
+    views::{link::Link, visits::Visits},
 };
 
 pub fn routes() -> Routes {
@@ -20,6 +21,7 @@ pub fn routes() -> Routes {
         .prefix("/console/api")
         .add("/view", put(show))
         .add("/page", patch(change_page))
+        .add("/visits", get(count_visits))
         .add("/links", post(add))
         .add("/links/order", put(reorder))
         .add("/links/{id}", patch(change).delete(remove))
@@ -55,6 +57,24 @@ async fn change_page(
 ) -> Result<StatusCode, Problem> {
     owner.change_page(&ctx.db, &changes).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+struct Today {
+    since: i64,
+}
+
+/// How many came today and in all. Only the browser of the owner knows when their day began.
+#[debug_handler]
+async fn count_visits(
+    _: SignedIn,
+    State(ctx): State<AppContext>,
+    Query(today): Query<Today>,
+) -> Result<Json<Visits>> {
+    Ok(Json(Visits {
+        today: visits::Model::count(&ctx.db, today.since).await?,
+        all: visits::Model::count(&ctx.db, 0).await?,
+    }))
 }
 
 #[debug_handler]

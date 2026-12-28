@@ -1,4 +1,4 @@
-//! The links, the owner and what the owner put on the page, with their rules.
+//! The links, the owner, what the owner put on the page and who came to see it, with their rules.
 
 use migration::{Migrator, MigratorTrait};
 use sea_orm::{DatabaseConnection, DbErr};
@@ -7,6 +7,7 @@ pub mod hero;
 pub mod links;
 pub mod owners;
 pub mod refusal;
+pub mod visits;
 
 // sea-orm writes `pub enum Relation {}` for tables with no relations, and `cargo loco db entities`
 // rewrites those files, so the allow lives here.

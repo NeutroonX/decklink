@@ -4,3 +4,4 @@ pub mod prelude;
 
 pub mod links;
 pub mod owners;
+pub mod visits;
