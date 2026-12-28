@@ -1,12 +1,13 @@
 <!-- One card with a form: for a new link, or for changing, hiding and removing one. -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { ApiError, createLink, deleteLink, updateLink, type FieldProblems } from '../shared/api';
+  import { createLink, deleteLink, updateLink } from '../shared/api';
   import { guessSymbol } from '../shared/symbols';
   import type { EditorData, Link, SymbolName } from '../shared/types';
   import Base from './drawing/Base.svelte';
   import CardFromAbove from './drawing/CardFromAbove.svelte';
   import Field from './Field.svelte';
+  import { Form } from './form.svelte';
   import SymbolPicker from './SymbolPicker.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
 
@@ -18,60 +19,31 @@
   let picked = $derived(link?.symbol);
   let symbol = $derived<SymbolName>(picked ?? guessSymbol(url) ?? 'globe');
 
-  let problems = $state<FieldProblems>({});
-  let failure = $state('');
-  let sending = $state(false);
+  const form = new Form();
+  let problems = $derived(form.problems);
+  let sending = $derived(form.sending);
   let asking = $state(false);
   /** The card is plugged in: one on the deck while visitors see it, a new one while it is sent. */
   let live = $derived(link ? !link.hidden && !asking : sending);
 
-  let form = $state<HTMLFormElement>();
   let removeButton = $state<HTMLButtonElement>();
 
   const focus = (element: HTMLElement) => element.focus();
 
-  /** Why it did not work, when it is not about a field. */
-  function reason(error: unknown): string {
-    switch (error instanceof ApiError && error.status) {
-      case 401:
-        return 'You are logged out. Log in from another window, then try again here.';
-      case 404:
-        return 'This link was removed in another window.';
-      default:
-        return 'That did not work. Try again in a moment.';
-    }
-  }
-
-  /** Sends one request at a time. Then it goes back to the deck, or shows what is wrong. */
-  async function send(request: () => Promise<void>) {
-    if (sending) return;
-    const control = document.activeElement;
-    sending = true;
-    failure = '';
-    problems = {};
-    try {
-      await request();
-      // The buttons stay disabled until the page has gone, so nothing is sent twice.
-      location.replace('/console');
-    } catch (error) {
-      sending = false;
-      if (error instanceof ApiError) problems = error.fields;
-      if (Object.keys(problems).length === 0) failure = reason(error);
-      await tick();
-      const field = form?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? control;
-      if (field instanceof HTMLElement) field.focus();
-    }
-  }
+  /** Goes back to the deck. The buttons stay disabled until this page has gone, so nothing is sent
+      twice. */
+  const send = (request: () => Promise<void>) =>
+    void form.send(request, () => location.replace('/console'));
 
   function save(event: SubmitEvent) {
     event.preventDefault();
     const fields = { name, url, label, symbol };
-    void send(() => (link ? updateLink(link.id, fields) : createLink(fields)));
+    send(() => (link ? updateLink(link.id, fields) : createLink(fields)));
   }
 
   /** Hides or shows the card, and saves what was typed as well so that nothing is lost. */
   function toggle({ id, hidden }: Link) {
-    void send(() => updateLink(id, { name, url, label, symbol, hidden: !hidden }));
+    send(() => updateLink(id, { name, url, label, symbol, hidden: !hidden }));
   }
 
   async function keep() {
@@ -103,7 +75,7 @@
   </header>
 
   <main class="list solo editor">
-    <form class={{ plugs: !link }} novalidate onsubmit={save} bind:this={form}>
+    <form class={{ plugs: !link }} novalidate onsubmit={save} bind:this={form.element}>
       <div class={['slot', { live, off: link?.hidden }]} style:--length={[...name].length}>
         <label class="field-label" for="name">Name</label>
         <input
@@ -152,6 +124,7 @@
           oninput={() => delete problems.label}
         />
         <SymbolPicker
+          id="symbol"
           {art}
           picked={symbol}
           problem={problems.symbol}
@@ -192,8 +165,8 @@
           {/if}
         {/if}
       </div>
-      {#if failure}
-        <p class="note problem" role="alert">{failure}</p>
+      {#if form.failure}
+        <p class="note problem" role="alert">{form.failure}</p>
       {:else if sending}
         <p class="note late" role="status">Saving</p>
       {/if}

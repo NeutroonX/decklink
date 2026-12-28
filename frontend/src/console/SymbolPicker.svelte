@@ -2,16 +2,18 @@
   import { SYMBOLS, type Art, type SymbolName } from '../shared/types';
 
   interface Props {
+    /** Also the name of the group, of which a page can have more than one. */
+    id: string;
     art: Art;
     picked: SymbolName;
     problem: string | undefined;
     onpick: (symbol: SymbolName) => void;
   }
 
-  let { art, picked, problem, onpick }: Props = $props();
+  let { id, art, picked, problem, onpick }: Props = $props();
 </script>
 
-<fieldset class="whole-row" aria-describedby={problem && 'symbol-problem'}>
+<fieldset class="whole-row" aria-describedby={problem && `${id}-problem`}>
   <legend class="field-label">Symbol</legend>
   <div class="symbols">
     {#each SYMBOLS as name (name)}
@@ -19,7 +21,7 @@
       <label class="symbol" title={label}>
         <input
           type="radio"
-          name="symbol"
+          name={id}
           value={name}
           aria-label={label}
           checked={name === picked}
@@ -29,5 +31,5 @@
       </label>
     {/each}
   </div>
-  {#if problem}<p class="field-problem" id="symbol-problem">{problem}</p>{/if}
+  {#if problem}<p class="field-problem" id="{id}-problem">{problem}</p>{/if}
 </fieldset>

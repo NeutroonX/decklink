@@ -1,8 +1,8 @@
-import { ApiError, orderLinks, updateLink } from '../shared/api';
+import { ApiError, orderLinks, showAs, updateLink } from '../shared/api';
 import { nextSize } from '../shared/layout';
 import { inOrder, moved } from '../shared/order';
 import { SaveQueue } from '../shared/queue';
-import type { Link } from '../shared/types';
+import type { Link, View } from '../shared/types';
 
 /** Survives the reload after the deck was changed elsewhere. */
 const CHANGED_ELSEWHERE = 'deck-changed-elsewhere';
@@ -12,6 +12,8 @@ const idsOf = (links: readonly Link[]) => links.map(({ id }) => id);
 /** The deck on the arrange screen. A change shows at once and is saved right after. */
 export class Deck {
   links = $state.raw<readonly Link[]>([]);
+  /** How visitors see the deck, and the owner while arranging it. */
+  view = $state<View>('list');
   /** The id of the card that is picked. */
   heldId = $state<number>();
   /** What a screen reader says. */
@@ -19,12 +21,15 @@ export class Deck {
   problem = $state('');
   readonly saves = new SaveQueue((error) => this.#undo(error));
 
-  /** The links as the server has them, and the order it was sent last. */
+  /** The links and the view as the server has them, and the order it was sent last. */
   #saved: readonly Link[];
+  #savedView: View;
   #sentOrder: string;
 
-  constructor(links: readonly Link[]) {
+  constructor(links: readonly Link[], view: View) {
     this.links = links;
+    this.view = view;
+    this.#savedView = view;
     this.#saved = links;
     this.#sentOrder = idsOf(links).join();
     if (sessionStorage.getItem(CHANGED_ELSEWHERE)) {
@@ -80,6 +85,16 @@ export class Deck {
     });
   }
 
+  show(view: View): void {
+    if (view === this.view) return;
+    this.view = view;
+    this.news = `Visitors see the ${view}`;
+    this.#save('view', async () => {
+      await showAs(view);
+      this.#savedView = view;
+    });
+  }
+
   #save(thing: string, save: () => Promise<void>): void {
     this.problem = '';
     this.saves.add(thing, save);
@@ -87,6 +102,7 @@ export class Deck {
 
   #undo(error: unknown): void {
     this.links = this.#saved;
+    this.view = this.#savedView;
     this.#sentOrder = idsOf(this.#saved).join();
     if (error instanceof ApiError && error.status === 401) {
       location.assign('/console/login');

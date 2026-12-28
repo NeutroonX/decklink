@@ -1,5 +1,13 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
-import { ApiError, createLink, deleteLink, orderLinks, updateLink } from '../src/shared/api';
+import {
+  ApiError,
+  createLink,
+  deleteLink,
+  orderLinks,
+  changePage,
+  showAs,
+  updateLink,
+} from '../src/shared/api';
 import type { LinkFields } from '../src/shared/types';
 
 const fields: LinkFields = {
@@ -38,14 +46,22 @@ const refusal = (request: Promise<void>) =>
 
 describe('a request', () => {
   test.each([
-    ['adding a link', () => createLink(fields), 'POST', '', fields],
-    ['changing a link', () => updateLink(2, { size: 'wide' }), 'PATCH', '/2', { size: 'wide' }],
-    ['ordering the links', () => orderLinks([3, 1, 2]), 'PUT', '/order', { ids: [3, 1, 2] }],
+    ['adding a link', () => createLink(fields), 'POST', '/links', fields],
+    [
+      'changing a link',
+      () => updateLink(2, { size: 'wide' }),
+      'PATCH',
+      '/links/2',
+      { size: 'wide' },
+    ],
+    ['ordering the links', () => orderLinks([3, 1, 2]), 'PUT', '/links/order', { ids: [3, 1, 2] }],
+    ['changing the page', () => changePage({ note: 'Hi' }), 'PATCH', '/page', { note: 'Hi' }],
+    ['picking a view', () => showAs('grid'), 'PUT', '/view', { view: 'grid' }],
   ] as const)('for %s sends JSON', async (_, send, method, path, body) => {
     answer(200, {});
     await send();
     const [address, options] = fetchStub.mock.calls[0] ?? [];
-    expect(address).toBe(`/console/api/links${path}`);
+    expect(address).toBe(`/console/api${path}`);
     expect(options).toMatchObject({
       method,
       keepalive: true,

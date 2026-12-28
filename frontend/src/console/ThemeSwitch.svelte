@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { settingCookie } from '../shared/cookies';
+  import { themeCookie } from '../shared/cookies';
   import type { IconArt, Theme } from '../shared/types';
   import Icon from './drawing/Icon.svelte';
 
@@ -12,7 +12,7 @@
   function change() {
     theme = other;
     page.dataset.theme = theme;
-    document.cookie = settingCookie('theme', theme);
+    document.cookie = themeCookie(theme);
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', getComputedStyle(page).getPropertyValue('--paper'));

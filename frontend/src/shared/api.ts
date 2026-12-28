@@ -1,7 +1,7 @@
-import type { Link, LinkFields } from './types';
+import type { Link, LinkFields, PageFields, View } from './types';
 
-/** What is wrong with each field, in words for the owner. */
-export type FieldProblems = Partial<Record<keyof LinkFields, string>>;
+/** What is wrong with each field, in words for the owner. One of a hero card is `hero.0.title`. */
+export type FieldProblems = Partial<Record<string, string>>;
 
 type LinkChanges = Partial<LinkFields & Pick<Link, 'size' | 'hidden'>>;
 
@@ -23,7 +23,7 @@ const LONGEST_WAIT = 15_000;
 async function request(method: string, path: string, body?: object): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`/console/api/links${path}`, {
+    response = await fetch(`/console/api${path}`, {
       method,
       // A save goes on when the owner leaves the page.
       keepalive: true,
@@ -43,7 +43,11 @@ async function request(method: string, path: string, body?: object): Promise<voi
   }
 }
 
-export const createLink = (fields: LinkFields) => request('POST', '', fields);
-export const updateLink = (id: number, changes: LinkChanges) => request('PATCH', `/${id}`, changes);
-export const deleteLink = (id: number) => request('DELETE', `/${id}`);
-export const orderLinks = (ids: readonly number[]) => request('PUT', '/order', { ids });
+export const createLink = (fields: LinkFields) => request('POST', '/links', fields);
+export const updateLink = (id: number, changes: LinkChanges) =>
+  request('PATCH', `/links/${id}`, changes);
+export const deleteLink = (id: number) => request('DELETE', `/links/${id}`);
+export const orderLinks = (ids: readonly number[]) => request('PUT', '/links/order', { ids });
+export const changePage = (changes: Partial<PageFields>) => request('PATCH', '/page', changes);
+/** Decides how visitors see the deck. */
+export const showAs = (view: View) => request('PUT', '/view', { view });

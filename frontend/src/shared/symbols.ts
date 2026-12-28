@@ -1,4 +1,7 @@
-import type { SymbolName } from './types';
+import { SYMBOLS, type Art, type SymbolName } from './types';
+
+/** From here on the symbols are logos, and their labels are the names of sites. */
+const FIRST_LOGO = SYMBOLS.indexOf('x');
 
 const SITES = new Map<string, SymbolName>([
   ['instagram.com', 'camera'],
@@ -36,4 +39,11 @@ const SITES = new Map<string, SymbolName>([
 export function guessSymbol(address: string): SymbolName | undefined {
   const host = /^(?:https?:\/\/)?([^/?#:@]+)/i.exec(address.trim())?.[1] ?? '';
   return SITES.get(host.toLowerCase().split('.').slice(-2).join('.'));
+}
+
+/** What the site behind an address is called, when it has a logo here. */
+export function siteName(address: string, art: Pick<Art, 'symbols'>): string | undefined {
+  const symbol = guessSymbol(address);
+  if (!symbol || SYMBOLS.indexOf(symbol) < FIRST_LOGO) return undefined;
+  return art.symbols[symbol].label;
 }

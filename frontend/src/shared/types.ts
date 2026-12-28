@@ -116,7 +116,35 @@ export interface Art {
 }
 
 export interface ArrangeData {
+  /** How visitors see the deck. */
+  view: View;
   links: Link[];
+  art: Art;
+}
+
+/** One of the large cards above the links. */
+export interface HeroCard {
+  label: string;
+  title: string;
+  text: string;
+  url: string;
+  action: string;
+  symbol: SymbolName;
+}
+
+/** Everything around the links that the owner can change. */
+export interface PageFields {
+  handle: string;
+  tagline: string;
+  badge: string;
+  intro_title: string;
+  intro_text: string;
+  hero: HeroCard[];
+  note: string;
+}
+
+export interface PageData {
+  page: PageFields;
   art: Art;
 }
 

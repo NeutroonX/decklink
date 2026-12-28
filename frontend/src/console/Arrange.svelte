@@ -1,7 +1,6 @@
 <!-- The deck as its owner sees it: cards can be moved, resized and opened for editing. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { cookieValue, settingCookie } from '../shared/cookies';
   import { phoneRows, sizeOfPlaceForNew } from '../shared/layout';
   import type { ArrangeData, Link, View } from '../shared/types';
   import { visitsText } from '../shared/visits';
@@ -16,16 +15,16 @@
   import PlaceForNew from './PlaceForNew.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
 
-  let { links, art }: ArrangeData = $props();
+  let { view: shown, links, art }: ArrangeData = $props();
 
-  const deck = new Deck(untrack(() => links));
+  const deck = new Deck(...untrack(() => [links, shown] as const));
   const carry = new Carry(deck);
 
   const views: { name: View; text: string }[] = [
     { name: 'list', text: 'List' },
     { name: 'grid', text: 'Grid' },
   ];
-  let view = $state<View>(cookieValue(document.cookie, 'view') === 'grid' ? 'grid' : 'list');
+  let view = $derived(deck.view);
   let rows = $derived(phoneRows(deck.links));
 
   const steps: Partial<Record<string, 1 | -1>> = {
@@ -48,11 +47,6 @@
       if (card) reveal(card);
     });
   });
-
-  function show(name: View) {
-    view = name;
-    document.cookie = settingCookie('view', name);
-  }
 
   function pressKey(event: KeyboardEvent, { id }: Link) {
     const step = steps[event.key];
@@ -116,21 +110,26 @@
       <p class="tagline">
         <span class="for-mouse">Drag a card to move it. Select one to edit it.</span>
         <span class="for-finger">Drag the dots to move a card. Tap it to edit.</span>
+        Visitors see the view you pick.
       </p>
     </div>
-    <nav class="toolbar" aria-label="View">
+    <nav class="toolbar" aria-label="View for visitors">
       {#each views as { name, text } (name)}
         <button
           class="tool"
           type="button"
           aria-label="{text} view"
           aria-pressed={view === name}
-          onclick={() => show(name)}
+          onclick={() => deck.show(name)}
         >
           <Icon icon={art.icons[name]} />
           <span class="wide-only">{text}</span>
         </button>
       {/each}
+      <a class="tool" href="/console/page" aria-label="Edit page">
+        <Icon icon={{ line: '', solid: art.symbols.pen.shape }} />
+        <span class="wide-only">Edit page</span>
+      </a>
       <ThemeSwitch icon={art.icons.theme} />
       <a class="button small" href="/">Done</a>
     </nav>

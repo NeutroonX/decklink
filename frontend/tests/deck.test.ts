@@ -43,7 +43,7 @@ beforeEach(() => {
   assign.mockReset();
   notes.clear();
   answer(204);
-  deck = new Deck(links);
+  deck = new Deck(links, 'list');
 });
 
 afterEach(() => {
@@ -64,7 +64,7 @@ const settled = () => jest.advanceTimersByTimeAsync(1000);
 const order = () => deck.links.map(({ name }) => name);
 const sent = () =>
   fetchStub.mock.calls.map(([path, { method, body }]) => [
-    `${method} ${path.replace('/console/api/links', '')}`,
+    `${method} ${path.replace('/console/api', '')}`,
     JSON.parse(String(body)),
   ]);
 
@@ -72,7 +72,7 @@ test('a step moves a card, says where it went and saves the order', () => {
   deck.step(1, 1);
   expect(order()).toEqual(['Reddit', 'Instagram', 'Goodreads']);
   expect(deck.news).toBe('Instagram, place 2 of 3');
-  expect(sent()).toEqual([['PUT /order', { ids: [2, 1, 3] }]]);
+  expect(sent()).toEqual([['PUT /links/order', { ids: [2, 1, 3] }]]);
 });
 
 test('a card at either end stays there', () => {
@@ -97,8 +97,8 @@ test('quick steps are saved together', async () => {
   deck.step(3, -1);
   await settled();
   expect(sent()).toEqual([
-    ['PUT /order', { ids: [2, 1, 3] }],
-    ['PUT /order', { ids: [2, 3, 1] }],
+    ['PUT /links/order', { ids: [2, 1, 3] }],
+    ['PUT /links/order', { ids: [2, 3, 1] }],
   ]);
 });
 
@@ -113,10 +113,24 @@ test('the width goes round and is saved for each card', async () => {
   await settled();
   expect(first().size).toBe('small');
   expect(sent()).toEqual([
-    ['PATCH /1', { size: 'wide' }],
-    ['PATCH /1', { size: 'full' }],
-    ['PATCH /1', { size: 'small' }],
+    ['PATCH /links/1', { size: 'wide' }],
+    ['PATCH /links/1', { size: 'full' }],
+    ['PATCH /links/1', { size: 'small' }],
   ]);
+});
+
+test('a view is saved once, for all visitors', async () => {
+  deck.show('list');
+  expect(fetchStub).not.toHaveBeenCalled();
+  deck.show('grid');
+  expect(deck.view).toBe('grid');
+  await settled();
+  expect(sent()).toEqual([['PUT /view', { view: 'grid' }]]);
+
+  answer(500);
+  deck.show('list');
+  await settled();
+  expect(deck.view).toBe('grid');
 });
 
 test('a failed save puts the deck back to what the server has', async () => {
@@ -135,7 +149,7 @@ test('a failed save puts the deck back to what the server has', async () => {
   expect(deck.problem).toBe('');
   await settled();
   expect(order()).toEqual(['Reddit', 'Goodreads', 'Instagram']);
-  expect(sent().at(-1)).toEqual(['PUT /order', { ids: [2, 3, 1] }]);
+  expect(sent().at(-1)).toEqual(['PUT /links/order', { ids: [2, 3, 1] }]);
 });
 
 test.each([404, 409])('after %d the deck is loaded again and says why, once', async (status) => {
@@ -144,8 +158,8 @@ test.each([404, 409])('after %d the deck is loaded again and says why, once', as
   await settled();
   expect(reload).toHaveBeenCalledTimes(1);
   const sentence = 'The deck was changed in another window, so it was loaded again.';
-  expect(new Deck(links).problem).toBe(sentence);
-  expect(new Deck(links).problem).toBe('');
+  expect(new Deck(links, 'list').problem).toBe(sentence);
+  expect(new Deck(links, 'list').problem).toBe('');
 });
 
 test('after 401 the login page follows', async () => {
