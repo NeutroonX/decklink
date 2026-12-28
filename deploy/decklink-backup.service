@@ -1,0 +1,21 @@
+[Unit]
+Description=Copy DECKLINK's database
+
+[Service]
+Type=oneshot
+ExecStart=/opt/decklink/backup.sh
+
+# It reads the database as its owner, and writes to one more folder: the one with the copies.
+User=decklink
+Group=decklink
+StateDirectory=decklink
+StateDirectoryMode=0700
+ReadWritePaths=/var/backups/decklink
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+PrivateNetwork=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+NoNewPrivileges=yes

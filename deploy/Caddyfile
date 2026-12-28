@@ -1,0 +1,9 @@
+# Copy to /etc/caddy/Caddyfile and put your own address here.
+#
+# Caddy gets the certificate, renews it, and sends http:// visitors to https://.
+# It also writes each visitor's real address into X-Forwarded-For, whatever the visitor
+# claims it to be. DECKLINK needs it to count wrong passwords per address.
+# There is no `encode` on purpose: DECKLINK compresses its own answers.
+links.example.com {
+	reverse_proxy 127.0.0.1:5150
+}

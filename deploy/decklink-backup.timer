@@ -1,0 +1,11 @@
+[Unit]
+Description=Copy DECKLINK's database every night
+
+[Timer]
+OnCalendar=*-*-* 04:00
+RandomizedDelaySec=30min
+# A copy that was missed while the server was off is made at the next start.
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

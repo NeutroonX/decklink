@@ -1,0 +1,54 @@
+[Unit]
+Description=DECKLINK, a link page
+After=network.target
+
+[Service]
+Type=exec
+ExecStart=/opt/decklink/decklink start
+WorkingDirectory=/opt/decklink
+Environment=LOCO_ENV=production
+EnvironmentFile=/etc/decklink.env
+Restart=on-failure
+RestartSec=2
+
+# Its own user, and one folder to write in: /var/lib/decklink.
+User=decklink
+Group=decklink
+StateDirectory=decklink
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+# Only this machine can talk to it, and it never calls out.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6
+
+# Nothing else a web server needs.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProcSubset=pid
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+RemoveIPC=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallErrorNumber=EPERM
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
