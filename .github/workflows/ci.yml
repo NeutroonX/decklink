@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # From seconds to minutes, so that a small mistake shows early.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.x
+      - run: bun install --frozen-lockfile
+      - name: Types and format of the frontend and the browser tests
+        run: bun run check
+      - name: Frontend tests
+        run: bun run test
+      - name: Styles and scripts
+        run: bun run build
+
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+      - name: Rust format
+        run: cargo fmt --all --check
+      - uses: Swatinem/rust-cache@v2
+      - name: Rust lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rust tests
+        run: cargo test --workspace --locked
+      - name: The code of the release build
+        run: cargo check --locked --features embedded
+
+      - name: Server for the browser tests
+        run: cargo build --locked
+      - name: Browser
+        run: bun run --cwd e2e playwright install --with-deps --only-shell chromium
+      - name: Browser tests
+        run: bun run e2e
+
+      - name: Keep the report of failed browser tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: e2e/report
+          if-no-files-found: ignore
+          retention-days: 7
