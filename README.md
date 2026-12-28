@@ -62,13 +62,16 @@ files whose names begin with `decklink_development.sqlite`. Delete them to start
 For the page online, see [deploy/README.md](deploy/README.md) (`sudo decklink task owner:password`) or
 [Change or reset the password](deploy/vercel.md#change-or-reset-the-password) for Vercel.
 
-## Change the name and the line under it
+## Change the words on the page
+
+Log in, open "Edit page" on the arrange screen, change what you like and press "Save". There you find the
+name, the line under it, the badge, the intro, the hero cards and the footer.
+
+The words can be set from the terminal as well:
 
 ```sh
 cargo loco task owner:profile handle:"Your name" tagline:"My photos, my threads, my bookshelf."
 ```
-
-You can give one of the two and leave the other as it is.
 
 ## Commands for every day
 

@@ -69,13 +69,34 @@ forth.
 
 **List** shows the deck from above. The wire runs from the name to the socket; on a phone it goes up
 to the name, or to the small text under it. The base comes last, at the bottom, and a small deck
-grows up from it. When the page opens, the cards rise out of the base, but not after a switch of
-view or theme. On pages with one card, the first three cards of the deck lie closed on the base.
+grows up from it. When the page opens, the cards rise out of the base, but not after a switch of the
+theme. On pages with one card, the first three cards of the deck lie closed on the base.
 
 **Grid** shows the same cards from the front, each above its socket. A card takes one, two or three
 of three columns. A phone has two columns, and `data-row` marks the cards that take a whole row
 there: wide and full ones, those with a long name, and the first of an odd number of narrow ones, so
 no gap is left. The page ends with the base from the front, as a bar.
+
+The owner picks one of the two for all visitors.
+
+## Hero cards
+
+Up to eight boards from the front stand above the links, for the latest post, review or article. One
+card takes the whole width. With more, the next one looks in from the side and the cards change by
+themselves every six seconds. A line under them fills up for the shown card: it is a CSS animation,
+and its end brings the next card. So whatever stops the line stops the cards: a pointer or the focus
+on a card, a finger on the track, the pause button. With less motion asked for they only move by hand,
+and without scripts they can still be scrolled.
+
+## Dots
+
+Three things are set in dots, seven high, as on a dot-matrix display: the badge opposite the
+tagline, the label of a hero card, and the label of the note at the foot of the page. From dot to dot is always a whole number of
+pixels, so all dots look the same. The badge also shows the dots that are off; the labels are too
+small for them.
+
+The name DECKLINK on the base turns red under the pointer. A click or a tap keeps it red until the
+next one. It is the only red that does not mean live.
 
 ## Arranging
 
@@ -100,11 +121,12 @@ tied to it with `aria-describedby` and `aria-invalid`; a problem with the whole 
 
 | Screen         | Title             | Line under it                                  | Actions                                        |
 | -------------- | ----------------- | ---------------------------------------------- | ---------------------------------------------- |
-| Deck           | the handle        | the tagline                                    | List, Grid, theme                              |
+| Deck           | the handle        | the tagline                                    | theme                                          |
 | Dead link      | the handle        | the tagline                                    | theme, "See all links"                         |
 | Log in         | Log in            | Only you can change this deck.                 | "Back to the deck" ("Back" on a phone), Log in |
-| Arrange, PC    | Arrange your deck | Drag a card to move it. Select one to edit it. | List, Grid, theme, Done, Log out               |
-| Arrange, phone | Arrange           | Drag the dots to move a card. Tap it to edit.  | List, Grid, Done, Log out                      |
+| Arrange, PC    | Arrange your deck | Drag a card to move it. Select one to edit it. | List, Grid, Edit page, theme, Done, Log out    |
+| Arrange, phone | Arrange           | Drag the dots to move a card. Tap it to edit.  | List, Grid, Edit page, Done, Log out           |
+| Edit page      | Edit page         | The words and the cards around your links.     | Back, theme, Save                              |
 | Add            | Add a link        | Fill in the card, then plug it in.             | Cancel, theme, "Add to deck"                   |
 | Edit           | Edit link         | Your changes show on the card.                 | Cancel, theme, Save, Hide or Show, Remove      |
 

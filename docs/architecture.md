@@ -69,8 +69,18 @@ page. The console guesses the symbol from the address (`frontend/src/shared/symb
 | --------------- | -------------------------------------------------------------- |
 | `handle`        | 1 to 32 characters, the page's title                           |
 | `tagline`       | 0 to 80 characters, one line under it                          |
+| `badge`         | 0 to 16 plain keyboard characters, in dots on the right        |
+| `intro_title`   | 0 to 40 characters above the links                             |
+| `intro_text`    | 0 to 280 characters beside it                                  |
+| `hero`          | JSON: 0 to 8 hero cards, always saved together                 |
+| `note`          | 0 to 240 characters at the foot of the page                    |
+| `view`          | `list` or `grid`: how every visitor sees the deck              |
 | `password_hash` | Argon2, null until the owner sets a password                   |
 | `session_key`   | random, replaced with every new password; a session carries it |
+
+A hero card is `{label, title, text, url, action, symbol}`: a label in dots (0 to 20 plain keyboard
+characters), a title (1 to 60), a text (0 to 120), a web address, the words of its button (0 to 32)
+and a symbol. The rules are in `src/models/hero.rs`.
 
 The first migration creates the row with the handle `[YOUR HANDLE]`. `cargo loco db seed`
 adds three example links.
@@ -98,6 +108,7 @@ Owner
 | `POST /console/login`          | form field `password`; `303` to `/console`, `401`, or `429` |
 | `POST /console/logout`         | `303` to `/`                                                |
 | `GET /console`                 | arrange the deck                                            |
+| `GET /console/page`            | edit the words and the hero cards                           |
 | `GET /console/links/new`       | add a link                                                  |
 | `GET /console/links/{id}/edit` | edit a link                                                 |
 
@@ -105,12 +116,14 @@ Signed out, the console pages answer `303` to `/console/login`.
 
 API, JSON, owner only (`401` with `{"error":"signed_out"}` otherwise)
 
-| Route                            | Body                                       | Answer                                      |
-| -------------------------------- | ------------------------------------------ | ------------------------------------------- |
-| `POST /console/api/links`        | `name url label symbol`                    | `201` and the link                          |
-| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden` | `200` and the link                          |
-| `DELETE /console/api/links/{id}` |                                            | `204`                                       |
-| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once           | `204`, or `409` if it differs from the deck |
+| Route                            | Body                                                           | Answer                                      |
+| -------------------------------- | -------------------------------------------------------------- | ------------------------------------------- |
+| `PUT /console/api/view`          | `{"view":"grid"}`, or `list`                                   | `204`                                       |
+| `PATCH /console/api/page`        | any of `handle tagline badge intro_title intro_text hero note` | `204`                                       |
+| `POST /console/api/links`        | `name url label symbol`                                        | `201` and the link                          |
+| `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden`                     | `200` and the link                          |
+| `DELETE /console/api/links/{id}` |                                                                | `204`                                       |
+| `PUT /console/api/links/order`   | `{"ids":[3,1,2]}`, every id once                               | `204`, or `409` if it differs from the deck |
 
 Input that breaks a rule answers `422` with one message per field:
 `{"errors":{"url":"Use a web address, like https://example.com."}}`.
@@ -136,29 +149,33 @@ A link in JSON:
 
 ## View and theme
 
-Two cookies remember them: `view` (`list`, `grid`) and `theme` (`white`, `black`), one
-year, `SameSite=Lax`. Any page accepts `?view=` and `?theme=`; the server uses the value and
-stores it. The defaults are `list` and `white`. The server writes the theme on
-`<html data-theme="white">`, so there is no flash.
+The view belongs to the owner. The arrange screen saves it with `PUT /console/api/view`, and every
+visitor gets it. The public page has no switch for it.
 
-On the public page the switches are plain links, and the browser animates between the two
-views with a cross-document view transition. In the console they change the page in place and
-write the same cookies.
+The theme belongs to the visitor. The cookie `theme` (`white`, `black`) keeps it for one year,
+`SameSite=Lax`. Any page accepts `?theme=`; the server uses the value and stores it. The default is
+`white`. The server writes the theme on `<html data-theme="white">`, so there is no flash. On the
+public page the switch is a plain link. In the console it changes the page in place and writes the
+same cookie.
 
 ## Templates
 
 `assets/views/`
 
-| File               | Receives                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`                           |
-| `deck.html`        | layout, `owner {handle, tagline}`, `slots`, `opening`                              |
-| `not_found.html`   | layout, `owner`, `stack`                                                           |
-| `login.html`       | layout, `error` (text or none), `stack`                                            |
-| `console.html`     | layout, `screen` (`arrange` or `editor`), `data`                                   |
-| `macros/deck.html` | components for the drawing: `card`, `from_above`, `from_the_front`, `base`, `icon` |
-| `macros/page.html` | components for the header: the title, the view and theme links                     |
+| File               | Receives                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| `layout.html`      | `page {title, description, url}`, `theme`, `view`, `art`                                          |
+| `deck.html`        | layout, `owner {handle, tagline, badge, note}`, `intro {title, text}`, `hero`, `slots`, `opening` |
+| `not_found.html`   | layout, `owner`, `stack`                                                                          |
+| `login.html`       | layout, `error` (text or none), `stack`                                                           |
+| `console.html`     | layout, `screen` (`arrange`, `page` or `editor`), `data`                                          |
+| `macros/deck.html` | components for the drawing: `card`, `from_above`, `from_the_front`, `base`, `icon`                |
+| `macros/page.html` | components for the header, the theme link and the note at the foot                                |
 
+- `owner.badge` is text in dots, `{text, width, height, panel, lit}` from `src/deck/matrix.rs`, or none.
+  `owner.note` is `{label, text}`: what stands before the first `//` is the label, in dots too.
+- `hero`: the hero cards, `{label, title, text, url, action, symbol, length}`, with the label in dots
+  like the badge.
 - `slots`: one per visible link, in order: `{name, href, label, symbol, size, row, depth, order, length}`.
   `symbol` is that symbol's entry from `art.symbols`. `row` is true when the card takes a
   whole row on a phone. `depth` counts the cards below it, `order` is its z-index,
@@ -166,7 +183,7 @@ write the same cookies.
 - `slots` is empty for a new deck.
 - `stack`: up to three symbols for the closed deck, bottom first, so the first link is on top.
 - `art`: the shape of `tests/fixtures/art.json`.
-- `opening`: true on a plain visit, false when the visitor only switched view or theme.
+- `opening`: true on a plain visit, false when the visitor only switched the theme.
 - `data`: JSON for the Svelte screen, already escaped for a `<script>` element.
 - `page.url`: the absolute address of the page, from `server.host` in the config.
 - `asset(path="src/styles/main.css")`: the built URL of a frontend entry, from Vite's manifest
@@ -174,7 +191,8 @@ write the same cookies.
   rebuild shows without a restart. Without a manifest the function answers
   `/static/build/<path>` and logs one warning, so the server and its tests run without Bun.
 
-`data` for `arrange`: `{"links": [Link], "art": Art}`.
+`data` for `arrange`: `{"view": "list", "links": [Link], "art": Art}`.
+`data` for `page`: `{"page": {handle, tagline, badge, intro_title, intro_text, hero, note}, "art": Art}`.
 `data` for `editor`: `{"link": Link | null, "stack": [symbol name], "art": Art}`, where
 `stack` leaves out the link being edited.
 
@@ -183,7 +201,7 @@ write the same cookies.
 ```
 decklink start                                              run the server
 decklink task owner:password                                asks for a new password, twice
-decklink task owner:profile handle:"Name" tagline:"Text"    either or both
+decklink task owner:profile handle:"Name" tagline:"Text"    also badge, intro_title, intro_text and note
 decklink db seed                                            three example links
 ```
 
