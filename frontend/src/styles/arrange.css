@@ -3,8 +3,21 @@
   -webkit-user-select: none;
   user-select: none;
 
+  /* Or the browser scrolls along with a card that changes places. */
+  overflow-anchor: none;
+
   & .slot {
     cursor: grab;
+  }
+
+  &:has(.carried),
+  &:has(.carried) .slot {
+    cursor: grabbing;
+  }
+
+  /* Of no use on the way, and over the names of other cards. */
+  & .carried .controls {
+    visibility: hidden;
   }
 
   @media (--phone) {
@@ -35,34 +48,44 @@
   .held & {
     color: var(--red);
   }
+
+  /* Close to the dots, so that it does not cut into the name. */
+  &:focus-visible {
+    outline-offset: 0;
+  }
 }
 
 .controls {
-  display: none;
+  display: flex;
   align-items: center;
 
   & .tool {
-    padding: 0 11px;
     color: var(--ink);
 
     &:hover {
       color: var(--red);
     }
-  }
 
-  .held > &,
-  .held .caption > & {
-    position: absolute;
-    z-index: 2;
-    left: 18px;
-    display: flex;
+    /* The first card cannot go earlier, nor the last one later. */
+    &[aria-disabled='true'] {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  }
+}
+
+/* Under the name of the held card. */
+.slot .controls {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+
+  & .tool {
+    padding: 0 11px;
   }
 
   @media (--phone) {
-    .held > &,
-    .held .caption > & {
-      display: none;
-    }
+    display: none;
   }
 }
 
@@ -72,14 +95,16 @@
 }
 
 .visits {
+  flex: none;
   color: var(--quiet);
   font-size: 15px;
 }
 
 /* List */
 .arranging.list {
+  /* Smaller than on the public page, because the dots take some of the room. */
   & .name {
-    font-size: calc(var(--u) * 76 * min(1, 12.5 / var(--length, 1)));
+    font-size: calc(var(--u) * 76 * min(1, 11.5 / var(--length, 1)));
   }
 
   & .controls {
@@ -103,8 +128,9 @@
 
   @media (--phone) {
     & .name {
+      height: calc(var(--u) * 84);
       padding-left: 34px;
-      font-size: calc(var(--u) * 80 * min(1, 15.5 / var(--length, 1)));
+      font-size: calc(var(--u) * 80 * min(1, 12 / var(--length, 1)));
     }
 
     & :is(.grip, .add-mark) {
@@ -131,6 +157,8 @@
 /* Grid */
 .arranging.grid {
   --side-length: calc(var(--u) * 222);
+  --largest-name: calc(var(--u) * 38);
+  --beside-name: 125px;
 
   row-gap: calc(var(--u) * 56);
   padding-block: calc(var(--u) * 34) calc(var(--u) * 24);
@@ -142,10 +170,16 @@
     gap: 4px;
     height: 44px;
     margin-top: calc(var(--q) * 30 + 12px);
+    container-type: inline-size;
   }
 
-  & .name {
-    font-size: calc(var(--u) * 38 * min(1, 15 / var(--length, 1)));
+  /* As large as the room beside the dots and the visits allows, where a wide letter takes 0.65em.
+     Two lines of the smallest size still fit. The slot is named to win over the size that wide
+     cards have on the public page. */
+  & .slot .name {
+    --room: calc(100cqi - var(--beside-name));
+
+    font-size: min(var(--largest-name), max(13px, var(--room) / (0.65 * var(--length, 1))));
   }
 
   & .controls {
@@ -160,8 +194,19 @@
     transform: translateY(calc(var(--u) * -14));
   }
 
+  /* Over the other cards, and its name over theirs. */
+  & .carried {
+    z-index: 1;
+
+    & .caption {
+      background: var(--paper);
+    }
+  }
+
   @media (--phone) {
     --side-length: calc(var(--column) / 2 - 28px);
+    --largest-name: 24px;
+    --beside-name: 115px;
 
     row-gap: 26px;
     padding-block: 36px 0;
@@ -175,16 +220,20 @@
       width: 36px;
     }
 
-    & .name {
-      font-size: calc(24px * min(1, 10.5 / var(--length, 1)));
+    & .slot:not([data-row]) {
+      --beside-name: 25px;
+
+      & .visits {
+        display: none;
+      }
     }
 
-    & [data-row] .name {
-      font-size: calc(24px * min(1, 21 / var(--length, 1)));
-    }
-
-    & .slot:not([data-row]) .visits {
-      display: none;
+    /* No room for "Hidden" either, but a screen reader does not see that the card is grey. */
+    & .slot.off:not([data-row]) .visits {
+      position: absolute;
+      left: 0;
+      display: block;
+      clip-path: inset(50%);
     }
 
     & .held .flat {
@@ -244,7 +293,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     height: 64px;
     margin: auto -20px -20px;
     padding: 0 8px 0 20px;
@@ -260,8 +309,7 @@
       white-space: nowrap;
     }
 
-    & .controls {
-      display: flex;
+    & :is(.controls, form) {
       flex: none;
     }
 
@@ -270,6 +318,25 @@
       color: var(--on-solid);
       font-size: 17px;
     }
+
+    & :focus-visible {
+      outline-color: var(--on-solid);
+    }
+  }
+}
+
+/* A finger moves a card by its dots, also on a large tablet. */
+.for-finger {
+  display: none;
+}
+
+@media (--phone), (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-finger {
+    display: inline;
   }
 }
 
@@ -279,19 +346,63 @@
   }
 }
 
-/* Log out, at the bottom left like the hint on the public page. */
-.console-foot {
-  margin: calc(var(--u) * 12) 0 0 -12px;
+/* Why the deck is not as the owner left it. In sight wherever the page is scrolled to. */
+.notice {
+  position: fixed;
+  z-index: 31;
+  bottom: calc(var(--u) * 24);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 500;
+  transform: translateX(-50%);
 
-  .list + & {
-    position: absolute;
-    z-index: 20;
-    bottom: calc(var(--u) * 24);
-    left: var(--gutter);
-    margin-top: 0;
+  /* Above the bar. */
+  @media (--phone) {
+    bottom: 76px;
+  }
+}
+
+/* A sentence that only shows when something takes a while. */
+.late {
+  animation: late 0s 0.5s backwards;
+}
+
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Log out, in the corner that is always free: beside the base in the list, and in the grid beside
+   the controls of the last row. */
+.console-foot {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(var(--u) * 24);
+  left: calc(var(--gutter) - 12px);
+
+  .grid + & {
+    right: calc(var(--gutter) - 12px);
+    left: auto;
   }
 
   @media (--phone) {
     display: none;
   }
+}
+
+/* A sentence for screen readers, such as where a card went. */
+.news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
