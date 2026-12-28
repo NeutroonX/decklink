@@ -2,8 +2,9 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { phoneRows, sizeOfPlaceForNew } from '../shared/layout';
+  import { countVisits } from '../shared/api';
   import type { ArrangeData, Link, View } from '../shared/types';
-  import { visitsText } from '../shared/visits';
+  import { countText, visitsText } from '../shared/visits';
   import { Carry } from './carry.svelte';
   import Controls from './Controls.svelte';
   import { Deck } from './deck.svelte';
@@ -18,6 +19,7 @@
 
   const deck = new Deck(...untrack(() => [links, shown] as const));
   const carry = new Carry(deck);
+  const visits = countVisits();
 
   const views: { name: View; text: string }[] = [
     { name: 'list', text: 'List' },
@@ -110,6 +112,14 @@
         <span class="for-mouse">Drag a card to move it. Select one to edit it.</span>
         <span class="for-finger">Drag the dots to move a card. Tap it to edit.</span>
         Visitors see the view you pick.
+      </p>
+      <p class="counts">
+        {#await visits then { today, all }}
+          <span><strong>Today</strong> {countText(today)}</span>
+          <span><strong>All time</strong> {countText(all)}</span>
+        {:catch}
+          The visits could not be loaded.
+        {/await}
       </p>
     </div>
     <nav class="toolbar" aria-label="View for visitors">

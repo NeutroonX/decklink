@@ -346,6 +346,28 @@
   }
 }
 
+/* How many came. The line is there before its numbers, so nothing moves when they arrive. */
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  min-height: 1.35em;
+  margin: 10px 0 0;
+  color: var(--quiet);
+
+  & strong {
+    margin-right: 4px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* One line each. */
+  @media (--phone) {
+    flex-direction: column;
+    min-height: calc(2.7em + 2px);
+  }
+}
+
 /* Why the deck is not as the owner left it. In sight wherever the page is scrolled to. */
 .notice {
   position: fixed;

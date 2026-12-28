@@ -1,4 +1,4 @@
-import type { Link, LinkFields, PageFields, View } from './types';
+import type { Link, LinkFields, PageFields, View, Visits } from './types';
 
 /** What is wrong with each field, in words for the owner. One of a hero card is `hero.0.title`. */
 export type FieldProblems = Partial<Record<string, string>>;
@@ -20,7 +20,7 @@ export class ApiError extends Error {
 /** In milliseconds. The server gives up after ten seconds, so by then the connection is broken. */
 const LONGEST_WAIT = 15_000;
 
-async function request(method: string, path: string, body?: object): Promise<void> {
+async function ask(method: string, path: string, body?: object): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`/console/api${path}`, {
@@ -41,6 +41,11 @@ async function request(method: string, path: string, body?: object): Promise<voi
     const answer: { errors?: FieldProblems } = await response.json().catch(() => ({}));
     throw new ApiError(response.status, answer.errors);
   }
+  return response;
+}
+
+async function request(method: string, path: string, body?: object): Promise<void> {
+  await ask(method, path, body);
 }
 
 export const createLink = (fields: LinkFields) => request('POST', '/links', fields);
@@ -51,3 +56,9 @@ export const orderLinks = (ids: readonly number[]) => request('PUT', '/links/ord
 export const changePage = (changes: Partial<PageFields>) => request('PATCH', '/page', changes);
 /** Decides how visitors see the deck. */
 export const showAs = (view: View) => request('PUT', '/view', { view });
+
+/** How many came to the page. Today began at midnight where the owner is. */
+export async function countVisits(now = new Date()): Promise<Visits> {
+  const midnight = new Date(now).setHours(0, 0, 0, 0) / 1000;
+  return (await ask('GET', `/visits?since=${midnight}`)).json();
+}

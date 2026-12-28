@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import {
   ApiError,
+  countVisits,
   createLink,
   deleteLink,
   orderLinks,
@@ -107,4 +108,12 @@ describe('when the server says no', () => {
 test('without a network the status is 0', async () => {
   fetchStub.mockRejectedValue(new TypeError('Failed to fetch'));
   expect(await refusal(createLink(fields))).toMatchObject({ status: 0, fields: {} });
+});
+
+test('today starts at midnight where the owner is', async () => {
+  const visits = { today: { visits: 2, people: 1 }, all: { visits: 9, people: 4 } };
+  answer(200, visits);
+  expect(await countVisits(new Date(2026, 11, 28, 18, 30, 15))).toEqual(visits);
+  const midnight = new Date(2026, 11, 28).getTime() / 1000;
+  expect(fetchStub.mock.calls[0]?.[0]).toBe(`/console/api/visits?since=${midnight}`);
 });

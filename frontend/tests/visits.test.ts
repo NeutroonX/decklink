@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { visitsText } from '../src/shared/visits';
+import { countText, visitsText } from '../src/shared/visits';
 
 test('visits are counted in words', () => {
   expect(visitsText({ clicks: 0, hidden: false })).toBe('No visits yet');
@@ -10,4 +10,11 @@ test('visits are counted in words', () => {
 
 test('a hidden card only says that it is hidden', () => {
   expect(visitsText({ clicks: 128, hidden: true })).toBe('Hidden');
+});
+
+test('visits to the page say how many people they were', () => {
+  expect(countText({ visits: 0, people: 0 })).toBe('no visits yet');
+  expect(countText({ visits: 1, people: 1 })).toBe('1 visit by 1 person');
+  expect(countText({ visits: 3, people: 1 })).toBe('3 visits by 1 person');
+  expect(countText({ visits: 12804, people: 3100 })).toBe('12,804 visits by 3,100 people');
 });

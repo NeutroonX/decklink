@@ -115,6 +115,17 @@ export interface Art {
   wordmark: { view_box: string; shape: string };
 }
 
+/** How often the page was opened, and by how many people. */
+export interface Count {
+  visits: number;
+  people: number;
+}
+
+export interface Visits {
+  today: Count;
+  all: Count;
+}
+
 export interface ArrangeData {
   /** How visitors see the deck. */
   view: View;
