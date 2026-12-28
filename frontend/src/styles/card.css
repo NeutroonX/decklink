@@ -1,7 +1,8 @@
 /* One card with its socket, its wire and its name. The parts take their colours and places
    from the slot, so a state only has to change what is listed here. */
 .slot,
-.base {
+.base,
+.hero-card {
   --face: var(--card);
   --edge: var(--ink);
   --side: var(--solid);
@@ -43,6 +44,7 @@
 
 /* The card is lit. */
 .slot:is(.live, .held),
+.hero-card:is(:hover, :focus-visible),
 .link:hover,
 main:not(:has(.link:hover)) .link:focus-visible,
 .plugs:has(.button:is(:hover, :focus-visible)) > .slot {

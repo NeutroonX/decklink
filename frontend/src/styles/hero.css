@@ -1,0 +1,265 @@
+/* What stands between the header and the links: a few words, and large cards for the latest things. */
+.opener {
+  display: grid;
+  gap: calc(var(--u) * 28);
+  margin-top: calc(var(--u) * 44);
+
+  @media (--phone) {
+    gap: 20px;
+    margin-top: 24px;
+  }
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px calc(var(--u) * 40);
+  align-items: baseline;
+
+  & :is(h2, p) {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & h2 {
+    font-size: clamp(20px, var(--u) * 28, 38px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  & p {
+    color: var(--quiet);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  & :only-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (--phone) {
+    display: block;
+
+    & p {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+  }
+}
+
+.hero {
+  min-width: 0;
+}
+
+/* The next card looks in from the side, so it is clear that there is more. */
+.hero-track {
+  display: flex;
+  gap: calc(var(--u) * 24);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  & li {
+    display: grid;
+    flex: 0 0 calc(100% - var(--u) * 96);
+    scroll-snap-align: start;
+
+    &:last-child {
+      scroll-snap-align: end;
+    }
+
+    &:only-child {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (--phone) {
+    gap: 12px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+
+    & li {
+      flex-basis: calc(100% - 28px);
+    }
+  }
+}
+
+/* A board from the front, like the cards in the grid, with its text beside the symbol. */
+.hero-card {
+  --words: var(--ink);
+  --small-words: var(--quiet);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: calc(var(--u) * 300);
+  padding: calc(var(--u) * 30) calc(var(--u) * 340) calc(var(--u) * 26) calc(var(--u) * 32);
+  border: 2px solid var(--edge);
+  border-bottom: calc(var(--u) * 12) solid var(--side);
+  background: var(--face);
+  color: var(--words);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  forced-color-adjust: none;
+
+  &:is(:hover, :focus-visible) {
+    --words: var(--on-red);
+    --small-words: var(--on-red);
+  }
+
+  /* The scrolling track cuts off everything outside the card. */
+  &:focus-visible {
+    outline-color: var(--on-red);
+    outline-offset: -8px;
+  }
+
+  /* Beside the symbol on a phone, so a long label gets smaller there. */
+  & .lettering {
+    align-self: flex-start;
+
+    @media (--phone) {
+      max-width: calc(100% - 92px);
+    }
+  }
+
+  @media (--phone) {
+    min-height: 256px;
+    padding: 18px 18px 16px;
+    border-bottom-width: 8px;
+  }
+}
+
+/* A long title is set smaller. */
+.hero-title {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: calc(var(--u) * 60 * max(0.62, min(1, 30 / var(--length, 1))));
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+
+  @media (--phone) {
+    padding-top: 72px;
+    font-size: calc(31px * max(0.72, min(1, 34 / var(--length, 1))));
+  }
+}
+
+.hero-text {
+  margin-top: calc(var(--u) * 14);
+  color: var(--small-words);
+
+  @media (--phone) {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+}
+
+.hero-action {
+  margin-top: calc(var(--u) * 22);
+  font-size: 15px;
+  font-weight: 500;
+
+  @media (--phone) {
+    margin-top: 12px;
+  }
+}
+
+.hero-symbol {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  right: calc(var(--u) * 4);
+  width: calc(var(--u) * 290);
+  height: calc(var(--u) * 290);
+
+  @media (--phone) {
+    top: 2px;
+    right: 2px;
+    width: 108px;
+    height: 108px;
+  }
+}
+
+/* A line for each card, which fills while the card is shown, and a button to stop that. */
+.hero-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 44px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & button {
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-offset: 0;
+    }
+  }
+}
+
+.hero-place {
+  display: flex;
+  flex: 0 1 56px;
+  align-items: center;
+
+  &::before {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(var(--red) 0 0) no-repeat 0 / 0 100% var(--line);
+    content: '';
+    forced-color-adjust: none;
+  }
+
+  &:hover::before {
+    background-color: var(--quiet);
+  }
+
+  &[aria-current]::before {
+    background-size: 100% 100%;
+  }
+}
+
+/* Two bars, or a triangle when it is stopped. */
+.hero-pause {
+  display: grid;
+  flex: none;
+  place-items: center end;
+  width: 44px;
+  margin-left: auto;
+
+  &::before {
+    width: 13px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+    content: '';
+    forced-color-adjust: none;
+  }
+
+  &[aria-pressed='true']::before {
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  &:hover {
+    color: var(--red);
+  }
+
+  /* Nothing moves by itself then. */
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}

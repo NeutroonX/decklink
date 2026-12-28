@@ -26,10 +26,13 @@
   .etch,
   .lead,
   .tab-edge,
-  .tab-side {
+  .tab-side,
+  .base-word,
+  .wordmark {
     transition:
       fill 0.12s,
-      stroke 0.12s;
+      stroke 0.12s,
+      color 0.12s;
   }
 
   .wire::after {
@@ -38,6 +41,31 @@
 
   .name {
     transition: color 0.14s var(--name-delay);
+  }
+
+  .hero-track {
+    scroll-behavior: smooth;
+  }
+
+  /* The next hero card comes when the line is full. It waits while somebody is at a card. */
+  .hero-place[aria-current]::before {
+    animation: fill 6s linear;
+  }
+
+  .hero:is(.paused, .touched, :has(.hero-track:focus-within)) .hero-place::before {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .hero:has(.hero-track:hover) .hero-place::before {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes fill {
+    from {
+      background-size: 0 100%;
+    }
   }
 
   /* When the page opens, but not after a switch of view or theme, the cards rise out of the base,

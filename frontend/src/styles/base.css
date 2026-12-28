@@ -78,6 +78,98 @@ main {
   color: var(--quiet);
 }
 
+/* The header of the page itself. The badge stands opposite the tagline. */
+.masthead {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+
+  @media (--phone) {
+    column-gap: 12px;
+  }
+
+  & .toolbar {
+    z-index: 1;
+    grid-area: 1 / 2;
+    justify-self: end;
+    height: 38px;
+
+    @media (--phone) {
+      height: 44px;
+    }
+  }
+
+  /* The badge may be wider than the switch above it, so the title gets the whole row. */
+  & .title {
+    grid-area: 1 / 1 / auto / -1;
+
+    @media (--phone) {
+      padding-right: 44px;
+    }
+  }
+
+  /* On a phone it breaks into two lines beside the badge. */
+  & .tagline {
+    grid-area: 2 / 1;
+    align-self: center;
+    margin: 4px 0 0;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    overflow-wrap: anywhere;
+
+    @media (--phone) {
+      font-size: 11.5px;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+    }
+  }
+}
+
+.badge {
+  grid-area: 2 / 2;
+  align-self: center;
+  margin: 3px 0 0;
+
+  /* Whole pixels from dot to dot, so every dot looks the same: 4 here, 3 on a phone. */
+  & .lettering {
+    height: 28px;
+  }
+
+  @media (--phone) {
+    & .lettering {
+      height: 21px;
+    }
+  }
+}
+
+/* Dots are lines without length that have round ends. */
+.lettering {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+
+  & .dots {
+    stroke: var(--line);
+    stroke-width: 3;
+    stroke-dasharray: 0 10;
+  }
+
+  & .lit {
+    stroke: currentColor;
+    stroke-width: 8.5;
+  }
+
+  &.small {
+    height: 14px;
+
+    & .lit {
+      stroke-width: 10;
+    }
+  }
+}
+
 .toolbar {
   display: flex;
   flex: none;
@@ -172,18 +264,37 @@ main {
   stroke-width: 18;
 }
 
-/* The line at the bottom left, for keyboards. */
-.hint {
-  position: absolute;
-  z-index: 20;
-  bottom: calc(var(--u) * 36);
-  left: var(--gutter);
+/* The owner's note at the foot of the page. */
+.foot-note {
+  margin: 16px 0 0;
   color: var(--quiet);
-  font-size: 15px;
+
+  /* One line of up to 140 characters fits a small laptop. */
+  font-size: clamp(12.5px, var(--u) * 15.5, 14px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 
   @media (--phone) {
-    display: none;
+    font-size: 14px;
   }
+
+  & .lettering {
+    display: inline-block;
+    color: var(--ink);
+    vertical-align: -2px;
+  }
+
+  & .slashes {
+    margin: 0 0.3em 0 0.5em;
+    color: var(--ink);
+  }
+}
+
+/* The line for keyboards. */
+.hint {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 15px;
 }
 
 .phone-only {
@@ -200,7 +311,7 @@ main {
   }
 }
 
-:is(a, button, input):focus-visible {
+:is(a, button, input, textarea, summary):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }

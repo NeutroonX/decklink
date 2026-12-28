@@ -182,5 +182,16 @@
     height: calc(var(--u) * 20);
     min-height: 17px;
     color: var(--on-solid);
+    cursor: pointer;
+  }
+
+  &.lit .wordmark {
+    color: var(--red);
+  }
+
+  @media (hover: hover) {
+    & .wordmark:hover {
+      color: var(--red);
+    }
   }
 }

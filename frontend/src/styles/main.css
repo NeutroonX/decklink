@@ -2,9 +2,11 @@
 @import './tokens.css';
 @import './base.css';
 @import './card.css';
+@import './hero.css';
 @import './list.css';
 @import './grid.css';
 @import './solo.css';
 @import './form.css';
+@import './page-editor.css';
 @import './arrange.css';
 @import './motion.css';

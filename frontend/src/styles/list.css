@@ -12,6 +12,21 @@
   }
 }
 
+/* The header of the page is a little higher than the others. The deck gives it that room, so that
+   three cards still fit a window. */
+@media not (--phone) {
+  .masthead + .list {
+    min-height: calc(var(--u) * 743);
+    padding-top: calc(var(--u) * 110);
+  }
+
+  /* The first card reaches above its row. The controls of the hero cards leave room for that. */
+  .opener:not(:has(.hero-controls:not([hidden]))) + .list {
+    min-height: calc(var(--u) * 775);
+    padding-top: calc(var(--u) * 142);
+  }
+}
+
 /* Cards overlap, so only what is drawn takes the pointer and not the empty row around it. */
 .list .slot {
   /* The part of the row that belongs to the drawing, up to where the lead begins. */
@@ -172,6 +187,45 @@
   fill: none;
   stroke: var(--on-solid);
   stroke-width: 19;
+}
+
+/* The name lights up under the pointer, and after a click until the next one. */
+.base svg > .side,
+.base-word {
+  cursor: pointer;
+}
+
+.base.lit .base-word {
+  stroke: var(--red);
+}
+
+@media (hover: hover) {
+  .base svg > .side:hover ~ g > .base-word,
+  .base-word:hover {
+    stroke: var(--red);
+  }
+}
+
+/* The line for keys stands in the free space on the left of the base. The note has the whole width
+   under the base, and reaches into the margin of the page so that three cards still fit a window. */
+.under-list {
+  position: relative;
+  z-index: 20;
+  margin-bottom: calc(var(--u) * -20);
+
+  & .hint {
+    height: 22px;
+    margin-top: -22px;
+    line-height: 22px;
+  }
+
+  & .foot-note {
+    margin-top: 6px;
+  }
+
+  @media (--phone) {
+    margin: 24px 0 0;
+  }
 }
 
 .list .link:focus-visible {

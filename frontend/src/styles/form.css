@@ -139,6 +139,26 @@
   }
 }
 
+textarea.field-input {
+  display: block;
+  height: auto;
+  padding: 6px 0;
+  font-size: 19px;
+  line-height: 1.4;
+  field-sizing: content;
+  resize: vertical;
+
+  &:focus-visible {
+    padding-top: 8px;
+  }
+}
+
+.field-help {
+  margin: 6px 0 0;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
 .symbols {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
