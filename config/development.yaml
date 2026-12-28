@@ -1,0 +1,64 @@
+# For working on DECKLINK: `cargo loco start`.
+
+logger:
+  enable: true
+  pretty_backtrace: true
+  level: <%= get_env(name="LOG_LEVEL", default="debug") %>
+  format: compact
+
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  # Set BINDING=0.0.0.0 to look at the page on a phone in the same network.
+  binding: "<%= get_env(name="BINDING", default="127.0.0.1") %>"
+  # The address pages give as their own.
+  host: "http://localhost:<%= get_env(name="PORT", default="5150") %>"
+  # Empty leaves out the X-Powered-By header.
+  ident: ""
+  middlewares:
+    static:
+      enable: true
+    compression:
+      enable: true
+    limit_payload:
+      body_limit: 64kb
+    timeout_request:
+      enable: true
+      timeout: 10000
+    remote_ip:
+      enable: true
+      source: ConnectInfo
+    # Refuses POST, PUT, PATCH and DELETE that come from other sites.
+    forgery_protection:
+      enable: true
+    # Loco's own page for unknown addresses. DECKLINK has one.
+    fallback:
+      enable: false
+    # The same as in production, except for Strict-Transport-Security.
+    secure_headers:
+      enable: true
+      preset: empty
+      overrides:
+        Content-Security-Policy: "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        Referrer-Policy: strict-origin-when-cross-origin
+        X-Content-Type-Options: nosniff
+
+# There are no background jobs. This is the mode that needs no queue.
+workers:
+  mode: BackgroundAsync
+
+database:
+  uri: "<%= get_env(name="DATABASE_URL", default="sqlite://decklink_development.sqlite?mode=rwc") %>"
+  enable_logging: false
+  connect_timeout: 5000
+  idle_timeout: 60000
+  # SQLite has one writer at a time, so more connections would only wait for each other.
+  min_connections: 1
+  max_connections: 1
+  auto_migrate: true
+
+auth:
+  session:
+    # Not a secret, everybody can read it here. Production takes its own from the environment.
+    secret: development-only-0c1f5e8a7b3d4926af10
+    cookie_name: decklink_session
+    max_age: 2592000 # 30 days

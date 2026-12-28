@@ -1,0 +1,56 @@
+# For `cargo test`. Every test gets a database of its own.
+
+logger:
+  enable: false
+  level: error
+  format: compact
+
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  binding: 127.0.0.1
+  host: "http://localhost:<%= get_env(name="PORT", default="5150") %>"
+  ident: ""
+  middlewares:
+    static:
+      enable: true
+    compression:
+      enable: true
+    limit_payload:
+      body_limit: 64kb
+    timeout_request:
+      enable: true
+      timeout: 10000
+    # As in production. The tests reach the server from this machine, so they can be the proxy.
+    remote_ip:
+      enable: true
+      source: RightmostXForwardedFor
+    forgery_protection:
+      enable: true
+    fallback:
+      enable: false
+    secure_headers:
+      enable: true
+      preset: empty
+      overrides:
+        Content-Security-Policy: "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        Referrer-Policy: strict-origin-when-cross-origin
+        X-Content-Type-Options: nosniff
+
+workers:
+  mode: BackgroundAsync
+
+database:
+  uri: "<%= get_env(name="DATABASE_URL", default="sqlite://decklink_test.sqlite?mode=rwc") %>"
+  enable_logging: false
+  connect_timeout: 5000
+  idle_timeout: 60000
+  min_connections: 1
+  max_connections: 1
+  auto_migrate: true
+
+auth:
+  session:
+    # Not a secret, everybody can read it here.
+    secret: test-only-5d2e9b6c1f8a4073be47d1a6
+    cookie_name: decklink_session
+    max_age: 2592000 # 30 days

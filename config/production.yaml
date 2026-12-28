@@ -1,0 +1,70 @@
+# For the public server. Three settings have no default, and without them it does not start:
+#
+#   DATABASE_URL    where the data is, like sqlite:///var/lib/decklink/decklink.sqlite?mode=rwc
+#   HOST            the address of the page, like https://links.example.com
+#   SESSION_SECRET  signs the login, at least 32 random characters, like from `openssl rand -hex 32`
+
+logger:
+  enable: true
+  pretty_backtrace: false
+  level: <%= get_env(name="LOG_LEVEL", default="info") %>
+  format: compact
+
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  # Only this machine can reach the server. Visitors come through the proxy that runs on it.
+  binding: "<%= get_env(name="BINDING", default="127.0.0.1") %>"
+  host: "<%= get_env(name="HOST") %>"
+  # Empty leaves out the X-Powered-By header.
+  ident: ""
+  middlewares:
+    static:
+      enable: true
+    compression:
+      enable: true
+    limit_payload:
+      body_limit: 64kb
+    timeout_request:
+      enable: true
+      timeout: 10000
+    # The visitor's address, as the proxy wrote it down. The proxy has to set or extend
+    # X-Forwarded-For, as Caddy does. When the header comes from another machine than this one,
+    # it is ignored.
+    remote_ip:
+      enable: true
+      source: RightmostXForwardedFor
+    # Refuses POST, PUT, PATCH and DELETE that come from other sites.
+    forgery_protection:
+      enable: true
+    # Loco's own page for unknown addresses. DECKLINK has one.
+    fallback:
+      enable: false
+    secure_headers:
+      enable: true
+      preset: empty
+      overrides:
+        Content-Security-Policy: "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        Referrer-Policy: strict-origin-when-cross-origin
+        Strict-Transport-Security: max-age=31536000
+        X-Content-Type-Options: nosniff
+
+# There are no background jobs. This is the mode that needs no queue.
+workers:
+  mode: BackgroundAsync
+
+database:
+  uri: "<%= get_env(name="DATABASE_URL") %>"
+  enable_logging: false
+  connect_timeout: 5000
+  idle_timeout: 60000
+  # SQLite has one writer at a time, so more connections would only wait for each other.
+  min_connections: 1
+  max_connections: 1
+  auto_migrate: true
+
+auth:
+  session:
+    secret: "<%= get_env(name="SESSION_SECRET") %>"
+    cookie_name: decklink_session
+    max_age: 2592000 # 30 days
+    secure: true
