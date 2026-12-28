@@ -79,16 +79,15 @@ The password is set. Every browser that was logged in is logged out.
 
 ## Your own domain
 
-```sh
-bunx vercel domains add links.example.com
-```
+In the project at [vercel.com](https://vercel.com), open Settings, Domains and add
+`links.example.com`. Vercel shows a `CNAME` record. Add it where you got the domain, in place of any
+record that is there for the same name. A free subdomain, like the ones from devs.surf, also needs
+the `TXT` record that Vercel shows, which proves that the name is yours.
 
-The command says which record to add where you bought the domain. Then change `HOST`, and deploy
-again:
+When Vercel says that the domain is valid, change `HOST` and deploy again:
 
 ```sh
-bunx vercel env rm HOST production
-printf https://links.example.com | bunx vercel env add HOST production
+printf https://links.example.com | bunx vercel env update HOST --environment production --yes
 bunx vercel deploy --prod
 ```
 
