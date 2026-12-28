@@ -36,7 +36,7 @@ frontend/src/
   shared/            the console's code without a screen: requests, order, layout
 tests/               Rust tests; fixtures/art.json is the approved artwork
 e2e/                 browser tests, on PC and phone sizes
-deploy/              Caddy and systemd files
+deploy/              Caddy and systemd files, and a guide for Vercel
 docs/                this file and design.md
 ```
 

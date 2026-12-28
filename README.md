@@ -91,7 +91,7 @@ The browser tests need their own browser. Get it once with
 - `assets/views/`: the pages
 - `frontend/`: styles, scripts and the owner's screens
 - `tests/`, `e2e/`: tests of the server, and tests in a browser
-- `deploy/`: files for your own server
+- `deploy/`: files and guides for putting it online
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together, and
 [docs/design.md](docs/design.md) the design.
@@ -99,7 +99,7 @@ The browser tests need their own browser. Get it once with
 ## Put it online
 
 [deploy/README.md](deploy/README.md) goes from an empty Linux server to a page with its own address
-and HTTPS.
+and HTTPS. [deploy/vercel.md](deploy/vercel.md) puts it on Vercel instead, without a server of your own.
 
 ## License
 

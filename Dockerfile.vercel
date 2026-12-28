@@ -1,0 +1,30 @@
+# The container that Vercel builds and runs. deploy/vercel.md tells how to set it up.
+
+FROM oven/bun:1 AS frontend
+WORKDIR /site
+COPY package.json bun.lock ./
+COPY frontend/package.json frontend/
+COPY e2e/package.json e2e/
+RUN bun install --frozen-lockfile --ignore-scripts
+COPY frontend frontend
+COPY assets assets
+RUN bun run build
+
+FROM rust:1-slim-bookworm AS server
+WORKDIR /site
+RUN apt-get update && apt-get install --yes --no-install-recommends build-essential pkg-config
+COPY Cargo.toml Cargo.lock ./
+COPY migration migration
+COPY src src
+COPY --from=frontend /site/assets assets
+RUN cargo build --release --locked --features embedded
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /site
+COPY --from=server /site/target/release/decklink /usr/local/bin/decklink
+COPY config/production.yaml config/
+ENV LOCO_ENV=production PORT=80 BINDING=0.0.0.0 ONLY_BEHIND_PROXY=true DATABASE_CONNECTIONS=5
+CMD ["decklink", "start"]

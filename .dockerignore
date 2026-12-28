@@ -1,0 +1,14 @@
+# Only what the build needs.
+*
+!Cargo.toml
+!Cargo.lock
+!package.json
+!bun.lock
+!assets
+assets/static/build
+!config
+!e2e/package.json
+!frontend
+!migration
+!src
+**/node_modules
