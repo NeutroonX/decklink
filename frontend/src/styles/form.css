@@ -8,8 +8,14 @@
 
 .field-problem {
   margin: 6px 0 0;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 500;
+
+  /* A problem with the name stands where the card has its small text. */
+  &.label {
+    margin: 0;
+  }
 }
 
 /* The big field: what you type is the name on the wire. */
@@ -137,7 +143,9 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
-  margin-top: 6px;
+
+  /* On top of the 4px under the legend, whose margin does not collapse. */
+  margin-top: 2px;
 }
 
 .symbol {
@@ -171,6 +179,7 @@
   &:has(:checked) {
     background: var(--red);
     color: var(--on-red);
+    forced-color-adjust: none;
   }
 
   &:has(:focus-visible) {

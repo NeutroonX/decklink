@@ -1,6 +1,7 @@
 /* Pages with one card pulled from the deck: log in, add, edit and the dead link. */
 .solo {
   height: calc(var(--u) * 752);
+  align-content: start;
 
   & .slot {
     z-index: 12;
@@ -84,13 +85,7 @@
 /* A dead link: an empty socket and a broken wire. */
 .lost {
   & .wire {
-    border-image: linear-gradient(
-        90deg,
-        var(--line) 0 38%,
-        transparent 38% 52%,
-        var(--line) 52%
-      )
-      1;
+    border-image: linear-gradient(90deg, var(--line) 0 38%, transparent 38% 52%, var(--line) 52%) 1;
   }
 
   @media (--phone) {

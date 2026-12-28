@@ -21,29 +21,32 @@
   --on-red: #ffffff;
 }
 
-[data-theme='black'] {
-  color-scheme: dark;
-  --paper: #000000;
-  --ink: #f4f4f4;
-  --quiet: #9c9c9c;
-  --line: #565656;
-  --trace: #626262;
-  --card: #0c0c0c;
-  --solid: #f4f4f4;
-  --on-solid: #000000;
-  --on-solid-quiet: #4f4f4f;
-  --red: #ff3126;
-  --red-shade: #a81710;
-  --red-trace: #7a1812;
-  --on-red: #000000;
+/* Paper is white in both themes. */
+@media screen {
+  [data-theme='black'] {
+    color-scheme: dark;
+    --paper: #000000;
+    --ink: #f4f4f4;
+    --quiet: #9c9c9c;
+    --line: #565656;
+    --trace: #626262;
+    --card: #0c0c0c;
+    --solid: #f4f4f4;
+    --on-solid: #000000;
+    --on-solid-quiet: #4f4f4f;
+    --red: #ff3126;
+    --red-shade: #a81710;
+    --red-trace: #7a1812;
+    --on-red: #000000;
+  }
 }
 
 :root {
   --font: 'Stack Sans Notch Variable', 'Helvetica Neue', Arial, sans-serif;
 
   /* The drawing is measured in one unit, 1px in a window of 1440 by 900, so every window
-     shows the same picture at another size. */
-  --u: clamp(0.55px, min(100vw / 1440, 100vh / 900), 1.35px);
+     shows the same picture at another size. It always fits the width; a low window scrolls. */
+  --u: min(100vw / 1440, clamp(0.55px, 100vh / 900, 1.35px));
   --gutter: calc(var(--u) * 64);
 
   /* List view, in units: the height of a row, the card's centre from the right edge, and how

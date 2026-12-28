@@ -1,2 +1,20 @@
 {% extends "layout.html" %}
-{% block body %}<h1>{{ owner.handle }}</h1><p>Signal lost</p><a href="/">See all links</a>{% endblock %}
+
+{% block sharing %}<meta name="robots" content="noindex" />{% endblock sharing %}
+
+{% block page %}
+{% <page.header title={owner.handle} line={owner.tagline}> %}
+<nav class="toolbar" aria-label="View">{{ <page.theme_link /> }}</nav>
+{% </page.header> %}
+
+<main class="list solo lost">
+  <div class="slot">
+    <span class="name">Signal lost</span>
+    <span class="label">No such link</span>
+    <span class="wire" aria-hidden="true"></span>
+    {% <deck.from_above small_text={true}> %}{{ <deck.missing_card /> }}{% </deck.from_above> %}
+  </div>
+  <div class="actions"><a class="button" href="/">See all links</a></div>
+  {{ <deck.base stack /> }}
+</main>
+{% endblock page %}

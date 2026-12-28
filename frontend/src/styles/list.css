@@ -3,6 +3,9 @@
   min-height: calc(var(--u) * 752);
   padding-top: calc(var(--u) * 119);
 
+  /* A small deck grows up from its base, which stays at the bottom. */
+  align-content: end;
+
   @media (--phone) {
     min-height: 0;
     padding-top: 20px;
@@ -11,16 +14,24 @@
 
 /* Cards overlap, so only what is drawn takes the pointer and not the empty row around it. */
 .list .slot {
+  /* The part of the row that belongs to the drawing, up to where the lead begins. */
+  --art-width: calc(var(--u) * 692.1);
+
   z-index: var(--order);
   display: flex;
   align-items: center;
   height: calc(var(--u) * var(--row));
   pointer-events: none;
 
-  /* Keeps the wire clear of the drawing: it ends where the lead begins. */
+  & > :not(.card-art),
+  & .card-art > * {
+    pointer-events: auto;
+  }
+
+  /* Keeps the wire clear of the drawing. */
   &::after {
     flex: none;
-    width: calc(var(--u) * 692.1);
+    width: var(--art-width);
     content: '';
   }
 
@@ -33,28 +44,37 @@
   }
 }
 
-.list :is(.name, .label, .face, .side, .glyph, .socket-top, .socket-side, .controls, button, input) {
-  pointer-events: auto;
-}
-
 /* Long names shrink so that 24 characters still fit. */
 .list .name {
   font-size: calc(var(--u) * 96 * min(1, 9.8 / var(--length, 1)));
 
   @media (--phone) {
     display: block;
-    font-size: calc(var(--u) * 88 * min(1, 16 / var(--length, 1)));
-    line-height: calc(var(--u) * 88);
+    height: calc(var(--u) * 88);
+    align-content: center;
+    font-size: calc(var(--u) * 88 * min(1, 12.4 / var(--length, 1)));
   }
+}
+
+.list .empty {
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * var(--row));
 }
 
 .list .label {
   position: absolute;
   top: calc(50% + var(--u) * 56);
   left: 0;
+  max-width: calc(100% - var(--art-width));
 
+  /* A long one runs over the corner of the card, whose outline it cuts. */
   @media (--phone) {
+    z-index: 1;
     top: calc(var(--u) * 94);
+    max-width: none;
+    paint-order: stroke;
+    -webkit-text-stroke: 4px var(--paper);
   }
 }
 
@@ -72,6 +92,13 @@
     border: solid var(--red);
     border-width: 4px 0 0;
     clip-path: inset(0 0 0 calc(100% - 100% * var(--plugged)));
+    content: '';
+  }
+
+  /* Room for the pointer to follow the wire from the name to the card. */
+  .link > &::before {
+    position: absolute;
+    inset: calc(var(--u) * -32) calc(var(--u) * -150) calc(var(--u) * -32) calc(var(--u) * -26);
     content: '';
   }
 
@@ -99,6 +126,12 @@
     calc(-0.9px * var(--gap) * var(--plugged)),
     calc(0.35px * var(--gap) * var(--plugged))
   );
+}
+
+/* Where the card rests. This does not move, so a pointer near the edge keeps the card it picked. */
+.footprint {
+  fill: transparent;
+  stroke: transparent;
 }
 
 /* The wire leaves the socket to the side, and on a phone straight up to the name. */
@@ -147,5 +180,9 @@
   & .name {
     outline: 2px solid var(--ink);
     outline-offset: 6px;
+
+    @media (--phone) {
+      outline-offset: 2px;
+    }
   }
 }

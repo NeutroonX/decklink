@@ -1,0 +1,28 @@
+{# The top of a page: a title with one line under it. `body` is the tools on the right. #}
+{% component page.header(title: string, line: string) -%}
+<header class="header">
+  <div>
+    <h1 class="title">{{ title }}</h1>
+    {%- if line %}
+    <p class="tagline">{{ line }}</p>
+    {%- endif %}
+  </div>
+  {{ body }}
+</header>
+{%- endcomponent page.header %}
+
+{# A switch names both choices, so the other one is not lost when the browser keeps no cookies. #}
+{% component page.view_link(name: string, text: string, @view: string, @theme: string) -%}
+<a class="tool" href="/?view={{ name }}&amp;theme={{ theme }}" aria-label="{{ text }} view"{% if name == view %} aria-current="true"{% endif %}>
+  {{ <deck.icon name /> }}
+  <span class="wide-only">{{ text }}</span>
+</a>
+{%- endcomponent page.view_link %}
+
+{# The address has no path, so the visitor stays on the page they are on. #}
+{% component page.theme_link(on_phones: bool = true, @view: string, @theme: string) %}
+{%- set other = "white" if theme == "black" else "black" -%}
+<a class="tool{% if not on_phones %} wide-only{% endif %}" href="?view={{ view }}&amp;theme={{ other }}" aria-label="Switch to {{ other }}">
+  {{ <deck.icon name="theme" /> }}
+</a>
+{%- endcomponent page.theme_link %}

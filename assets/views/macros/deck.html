@@ -1,0 +1,123 @@
+{#
+  The drawing. Every path and number comes from `art`, which src/deck/ computes. The components
+  take it from the page (`@art`), so nobody has to pass it on. A `symbol` is one of `art.symbols`.
+#}
+
+{% component deck.icon(name: string, size: integer = 20, weight: integer = 10, @art: map) %}
+{%- set icon = art.icons[name] -%}
+<svg class="icon" aria-hidden="true" width="{{ size }}" height="{{ size }}" viewBox="0 0 96 96" stroke-width="{{ weight }}">
+  {%- if icon.line %}
+  <path d="{{ icon.line }}" />
+  {%- endif %}
+  {%- if icon.solid %}
+  <path d="{{ icon.solid }}" fill="currentColor" stroke="none" />
+  {%- endif %}
+</svg>
+{%- endcomponent deck.icon %}
+
+{% component deck.wordmark(@art: map) -%}
+<svg class="wordmark" role="img" aria-label="DECKLINK" viewBox="{{ art.wordmark.view_box }}">
+  <path d="{{ art.wordmark.shape }}" />
+</svg>
+{%- endcomponent deck.wordmark %}
+
+{# What tells two cards apart, the same from above and from the front. #}
+{% component deck.symbol(symbol: map, @art: map) -%}
+<path class="etch" d="{{ symbol.etching }}" />
+{%- if symbol.vias %}
+<path class="via" d="{{ symbol.vias }}" />
+{%- endif %}
+<path class="light" d="{{ art.card.light }}" />
+<path class="glyph" d="{{ symbol.shape }}" fill-rule="evenodd" transform="{{ art.card.placement }}" />
+{%- endcomponent deck.symbol %}
+
+{% component deck.card(symbol: map, @art: map) -%}
+<g class="card">
+  <path class="side" d="{{ art.card.side }}" />
+  <path class="face" d="{{ art.card.face }}" />
+  <g transform="{{ art.card.projection }}">
+    <path class="etch" d="{{ symbol.bus }}" />
+    <path class="glyph" d="{{ art.card.pins }}" />
+    {{ <deck.symbol symbol /> }}
+  </g>
+</g>
+{%- endcomponent deck.card %}
+
+{# The outline of a card at rest. It keeps the pointer while the card itself is in its socket. #}
+{% component deck.footprint(@art: map) -%}
+<path class="footprint" d="{{ art.card.face }}{{ art.card.side }}" />
+{%- endcomponent deck.footprint %}
+
+{% component deck.missing_card(@art: map) -%}
+<g class="card"><path class="ghost" d="{{ art.card.face }}" /></g>
+{%- endcomponent deck.missing_card %}
+
+{# The wire leaves the socket to the side, and on a phone at the top. #}
+{% component deck.socket(lead_top: map, @art: map) -%}
+<g class="socket">
+  <path class="socket-side" d="{{ art.socket.side }}" />
+  <path class="socket-top" d="{{ art.socket.top }}" />
+</g>
+<g class="socket">
+  <g class="lead-side">
+    <path class="lead" d="{{ art.socket.lead_side.wire }}" />
+    <path class="node" d="{{ art.socket.lead_side.node }}" />
+  </g>
+  <g class="lead-top">
+    <path class="lead" d="{{ lead_top.wire }}" />
+    <path class="node" d="{{ lead_top.node }}" />
+  </g>
+</g>
+{%- endcomponent deck.socket %}
+
+{# List view: a card from above beside its socket. `body` is the card. Without a small text under
+   the name, the wire on a phone goes all the way up to the name. #}
+{% component deck.from_above(small_text: bool, @art: map) -%}
+<svg class="card-art" aria-hidden="true" viewBox="{{ art.card.view_box }}">
+  {{ body }}
+  {{ <deck.socket lead_top={art.socket.lead_top if small_text else art.socket.lead_top_long} /> }}
+</svg>
+{%- endcomponent deck.from_above %}
+
+{# Grid view: a card from the front, above its socket. It stretches between the bus and the symbol. #}
+{% component deck.from_the_front(symbol: map, @art: map) -%}
+<span class="flat" style="--reach: {{ symbol.reach }}">
+  <svg class="flat-bus" aria-hidden="true" viewBox="{{ art.flat.view_box }}">
+    <path class="etch" d="{{ art.flat.bus }}" />
+  </svg>
+  <svg class="flat-tracks" aria-hidden="true">
+    {%- for track in art.flat.tracks %}
+    <rect style="--start: {{ track.start }}; --level: {{ track.level }}" />
+    {%- endfor %}
+  </svg>
+  <svg class="flat-symbol" aria-hidden="true" viewBox="{{ art.flat.view_box }}">
+    {{ <deck.symbol symbol /> }}
+  </svg>
+  <svg class="flat-tab" aria-hidden="true" viewBox="{{ art.flat.tab.view_box }}">
+    <path class="tab-side" d="{{ art.flat.tab.side }}" />
+    <path class="tab-face" d="{{ art.flat.tab.face }}" />
+    <path class="tab-edge" d="{{ art.flat.tab.edge }}" />
+    <path class="glyph" d="{{ art.card.pins }}" />
+  </svg>
+</span>
+<svg class="flat-socket" aria-hidden="true" viewBox="{{ art.flat.socket.view_box }}">
+  <path class="socket-side" d="{{ art.flat.socket.side }}" />
+  <path class="socket-top" d="{{ art.flat.socket.top }}" />
+</svg>
+{%- endcomponent deck.from_the_front %}
+
+{# The base, and the cards that lie on it from the bottom up. #}
+{% component deck.base(stack: array = [], @art: map) %}
+{%- set base = art.base %}
+{%- set lying = base.step * (stack | length) -%}
+<div class="base" aria-hidden="true">
+  <svg viewBox="{{ base.left }} {{ -(base.rise + lying) }} {{ base.width }} {{ base.height + lying }}">
+    <path class="side" d="{{ base.side }}" />
+    <path class="face" d="{{ base.face }}" />
+    <g transform="{{ base.word_placement }}"><path class="base-word" d="{{ art.wordmark.shape }}" /></g>
+    {%- for symbol in stack %}
+    <g transform="translate(0 {{ -(base.step * loop.index) }})">{{ <deck.card symbol /> }}</g>
+    {%- endfor %}
+  </svg>
+</div>
+{%- endcomponent deck.base %}

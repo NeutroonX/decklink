@@ -1,6 +1,11 @@
 {% extends "layout.html" %}
+
+{% block sharing %}<meta name="robots" content="noindex" />{% endblock sharing %}
+
+{% block script %}<script type="module" src="{{ asset(path="src/console/main.ts") }}"></script>{% endblock script %}
+
 {% block body %}
 <div id="console" data-screen="{{ screen }}"></div>
 <script id="console-data" type="application/json">{{ data | safe }}</script>
-<script type="module" src="{{ asset(path='src/console/main.ts') }}"></script>
-{% endblock %}
+<noscript><p class="page">Turn on JavaScript to arrange your deck.</p></noscript>
+{% endblock body %}

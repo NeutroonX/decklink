@@ -1,8 +1,61 @@
 {% extends "layout.html" %}
-{% block body %}
-<h1>{{ owner.handle }}</h1>
-<p>{{ owner.tagline }}</p>
-<main data-view="{{ view }}"{% if opening %} data-opening{% endif %}>
-  {% for slot in slots %}<a href="{{ slot.href }}">{{ slot.name }} {{ slot.label }}</a>{% endfor %}
+
+{% block page %}
+{% <page.header title={owner.handle} line={owner.tagline}> %}
+<nav class="toolbar" aria-label="View">
+  {{ <page.view_link name="list" text="List" /> }}
+  {{ <page.view_link name="grid" text="Grid" /> }}
+  {{ <page.theme_link /> }}
+</nav>
+{% </page.header> %}
+
+{% if view == "grid" %}
+<main class="grid">
+  {% if slots %}
+  <ul class="cards" role="list">
+    {% for slot in slots %}
+    <li>
+      <a class="slot link" href="{{ slot.href }}" aria-label="{{ slot.name }}{% if slot.label %}, {{ slot.label }}{% endif %}" data-size="{{ slot.size }}"{% if slot.row %} data-row{% endif %} style="--length: {{ slot.length }}">
+        {{ <deck.from_the_front symbol={slot.symbol} /> }}
+        <span class="caption">
+          <span class="name">{{ slot.name }}</span>
+          <span class="label">{{ slot.label }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No links yet</p>
+  {% endif %}
 </main>
-{% endblock %}
+<footer class="base-bar">
+  {{ <deck.wordmark /> }}
+  {% if slots %}<span class="wide-only">Arrow keys to move, Enter to open</span>{% endif %}
+</footer>
+{% else %}
+<main class="list"{% if opening %} data-opening{% endif %}>
+  {% if slots %}
+  <ul class="cards" role="list">
+    {% for slot in slots %}
+    <li>
+      <a class="slot link" href="{{ slot.href }}" aria-label="{{ slot.name }}{% if slot.label %}, {{ slot.label }}{% endif %}" style="--length: {{ slot.length }}; --order: {{ slot.order }}; --depth: {{ slot.depth }}">
+        <span class="name">{{ slot.name }}</span>
+        <span class="label">{{ slot.label }}</span>
+        <span class="wire" aria-hidden="true"></span>
+        {% <deck.from_above small_text={slot.label != ""}> %}
+          {{ <deck.footprint /> }}
+          {{ <deck.card symbol={slot.symbol} /> }}
+        {% </deck.from_above> %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No links yet</p>
+  {% endif %}
+  {{ <deck.base /> }}
+</main>
+{% if slots %}<footer class="hint">Arrow keys to move, Enter to open</footer>{% endif %}
+{% endif %}
+{% endblock page %}

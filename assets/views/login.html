@@ -1,7 +1,33 @@
 {% extends "layout.html" %}
-{% block body %}
-<form method="post" action="/console/login">
-  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  <input type="password" name="password"><button>Log in</button>
-</form>
-{% endblock %}
+
+{% block sharing %}<meta name="robots" content="noindex" />{% endblock sharing %}
+
+{% block page %}
+{% <page.header title="Log in" line="Only you can change this deck."> %}
+<nav class="toolbar">
+  <a class="tool" href="/"><span>Back<span class="wide-only"> to the deck</span></span></a>
+  {{ <page.theme_link on_phones={false} /> }}
+</nav>
+{% </page.header> %}
+
+<main class="list solo">
+  <form class="plugs" method="post" action="/console/login">
+    <input name="username" value="owner" autocomplete="username" hidden />
+    <div class="slot">
+      <label class="field-label" for="password">Password</label>
+      <input class="name name-input password" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="note"{% if error %} aria-invalid="true"{% endif %} required autofocus />
+      {#- No space here, it would show on a phone. -#}
+      <span class="caret" aria-hidden="true"></span>
+      <span class="wire" aria-hidden="true"></span>
+      {% <deck.from_above small_text={false}> %}{{ <deck.card symbol={art.symbols.key} /> }}{% </deck.from_above> %}
+    </div>
+    <div class="actions"><button class="button">Log in</button></div>
+    {% if error %}
+    <p class="note problem" id="note" role="alert">{{ error }}</p>
+    {% else %}
+    <p class="note" id="note">Forgot it? Reset it from the server.</p>
+    {% endif %}
+  </form>
+  {{ <deck.base stack /> }}
+</main>
+{% endblock page %}

@@ -40,7 +40,9 @@
     transition: color 0.14s var(--name-delay);
   }
 
-  /* On a first visit the cards rise out of the base, where they lie 26 units apart. */
+  /* When the page opens, but not after a switch of view or theme, the cards rise out of the base,
+     where they lie 26 units apart. On its way a card passes the places of others, so it takes no
+     pointer before it has arrived at its own. */
   [data-opening] .card {
     animation: open 0.8s cubic-bezier(0.2, 0.85, 0.2, 1) backwards;
     animation-delay: calc(var(--depth) * -60ms + 120ms);
@@ -48,7 +50,12 @@
 
   @keyframes open {
     from {
-      transform: translateY(calc(var(--depth) * (var(--row) - 26) * 1px + 78px));
+      translate: 0 calc(var(--depth) * (var(--row) - 26) * 1px + 78px);
+      pointer-events: none;
+    }
+
+    to {
+      pointer-events: none;
     }
   }
 }

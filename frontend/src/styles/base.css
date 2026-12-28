@@ -66,6 +66,11 @@ main {
     min-height: 44px;
     padding-right: 132px;
   }
+
+  /* A phone at 200% zoom has no room beside the tools, so the title goes under them. */
+  @media (max-width: 270px) {
+    padding: 44px 0 0;
+  }
 }
 
 .tagline {
@@ -133,6 +138,11 @@ main {
 
   &:disabled {
     cursor: progress;
+  }
+
+  /* Colours of the visitor's own take the background away. */
+  @media (forced-colors: active) {
+    border: 1px solid;
   }
 }
 

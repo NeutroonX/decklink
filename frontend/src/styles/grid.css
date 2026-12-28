@@ -51,6 +51,9 @@
   background: var(--face);
   transform: translateY(calc(var(--q) * 30 * var(--plugged)));
 
+  /* A card without its own face hides its symbol. */
+  forced-color-adjust: none;
+
   & svg {
     position: absolute;
     top: -2px;
@@ -125,11 +128,19 @@
   }
 }
 
+/* A small text that does not fit beside the name goes under it. */
+.link .caption {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
 .grid .name {
   font-size: calc(var(--u) * 50 * min(1, 12.5 / var(--length, 1)));
 
   @media (--phone) {
-    font-size: calc(26px * min(1, 11.5 / var(--length, 1)));
+    --size: min(26px, var(--u) * 54);
+
+    font-size: calc(var(--size) * min(1, 9.6 / var(--length, 1)));
   }
 }
 
@@ -141,7 +152,7 @@
 
 .grid .slot[data-row] .name {
   @media (--phone) {
-    font-size: calc(26px * min(1, 19 / var(--length, 1)));
+    font-size: calc(var(--size) * min(1, 19 / var(--length, 1)));
   }
 }
 
