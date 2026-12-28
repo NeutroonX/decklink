@@ -3,10 +3,11 @@ name = "migration"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-async-trait = "0.1"
 loco-rs = { workspace = true, features = ["with-db"] }
 sea-orm-migration = { version = "2", default-features = false, features = ["runtime-tokio-rustls"] }
 

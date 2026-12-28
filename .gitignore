@@ -17,3 +17,6 @@ node_modules/
 
 # reference images from a paid design pack: ours to look at, not ours to share
 /screenshots
+
+# local notes and helper scripts
+/.work

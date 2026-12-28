@@ -4,6 +4,8 @@
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.94"
+license = "MIT"
+repository = "https://github.com/NeutroonX/decklink"
 publish = false
 
 [workspace.dependencies]
@@ -15,6 +17,9 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+# Both want a line on nearly every function that only repeats its signature.
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
 
 [package]
 name = "decklink"
@@ -22,18 +27,27 @@ description = "One person's link page: a deck of cards that plug in"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish.workspace = true
+
+[lib]
+doctest = false
+
+[[bin]]
+name = "decklink"
+path = "src/main.rs"
+# It has no tests, and an empty test program would link the whole framework once more.
+test = false
 
 [features]
 # Puts templates, styles and scripts inside the binary. Needs `bun run build` first.
 embedded = ["loco-rs/embedded_assets"]
 
 [dependencies]
-async-trait = "0.1"
 axum = "0.8"
 loco-rs = { workspace = true, features = [
   "auth_session",
-  "cache_inmem",
   "cli",
   "compression",
   "db-sqlite",
@@ -44,14 +58,13 @@ rpassword = "7"
 sea-orm = { version = "2", features = ["macros", "runtime-tokio-rustls", "sqlx-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "sync"] }
+tera = "2"
+tokio = { version = "1", default-features = false, features = ["macros", "rt-multi-thread", "sync"] }
 tracing = "0.1"
 url = "2"
-uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 loco-rs = { workspace = true, features = ["testing-core"] }
-serial_test = "3"
 
 [lints]
 workspace = true
@@ -62,6 +75,13 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Without optimisation, checking one password takes a second.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

@@ -6,10 +6,11 @@
     "build": "vite build",
     "watch": "vite build --watch",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "bun test"
+    "test": "bun test --preload ./tests/support/svelte.ts"
   },
   "devDependencies": {
     "@fontsource-variable/stack-sans-notch": "^6.0.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/bun": "^1.5.0",
     "svelte": "^5.63.0",
