@@ -21,7 +21,7 @@ test('adds a link to the end of the deck', async ({ page, owner }) => {
   await page.getByLabel('Name').fill('Letterboxd');
   await page.getByLabel('Address').fill('letterboxd.com/you');
   await page.getByLabel('Small text').fill('Films');
-  await expect(page.getByRole('radio', { name: 'Film' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Letterboxd' })).toBeChecked();
   await pick(page.getByRole('radio', { name: 'Writing' }));
   await press(page, 'Add to deck');
   await expect(page).toHaveURL('/console');

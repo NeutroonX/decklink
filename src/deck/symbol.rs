@@ -1,10 +1,11 @@
-//! The thirteen symbols, each with the tracks etched around it.
+//! The symbols, each with the tracks etched around it. The logos of sites are in `logos.rs`.
 
 use serde::{Serialize, Serializer};
 
 use super::{
     card::bus,
     etching::{self, Etching},
+    logos::LOGOS,
     path::{Point, number},
 };
 
@@ -29,11 +30,12 @@ pub struct Symbol {
 
 /// Every symbol by its name, in the order the console offers them.
 #[derive(Debug)]
-pub struct Symbols([(&'static str, Symbol); DESIGNS.len()]);
+pub struct Symbols(Vec<(&'static str, Symbol)>);
 
 impl Symbols {
     pub(super) fn draw() -> Self {
-        Self(DESIGNS.map(|design| (design.name, design.draw())))
+        let designs = DESIGNS.into_iter().chain(LOGOS);
+        Self(designs.map(|design| (design.name, design.draw())).collect())
     }
 
     pub fn get(&self, name: &str) -> &Symbol {
@@ -62,7 +64,8 @@ impl Serialize for Symbols {
 }
 
 pub fn is_for_links(name: &str) -> bool {
-    name != LOGIN && DESIGNS.iter().any(|design| design.name == name)
+    let mut designs = DESIGNS.iter().chain(&LOGOS);
+    name != LOGIN && designs.any(|design| design.name == name)
 }
 
 /// Where a point of the grid lies on the board.
@@ -79,14 +82,14 @@ pub(super) fn placement() -> String {
     format!("translate({} {}) scale({SCALE})", number(left), number(top))
 }
 
-struct Design {
-    name: &'static str,
-    label: &'static str,
+pub(super) struct Design {
+    pub name: &'static str,
+    pub label: &'static str,
     /// Filled by the even-odd rule.
-    shape: &'static str,
-    etching: fn() -> Etching,
+    pub shape: &'static str,
+    pub etching: fn() -> Etching,
     /// Where the bus meets the left side of the shape.
-    bus_end: i32,
+    pub bus_end: i32,
 }
 
 impl Design {

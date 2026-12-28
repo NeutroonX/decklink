@@ -141,11 +141,15 @@
 
 .symbols {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
 
   /* On top of the 4px under the legend, whose margin does not collapse. */
   margin-top: 2px;
+
+  @media (--phone) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .symbol {
@@ -153,13 +157,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(var(--u) * 66);
-  min-height: 52px;
+  height: calc(var(--u) * 50);
+  min-height: 44px;
   cursor: pointer;
 
   & svg {
-    width: calc(var(--u) * 38);
-    min-width: 30px;
+    width: calc(var(--u) * 32);
+    min-width: 28px;
     height: auto;
     fill: currentColor;
   }

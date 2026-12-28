@@ -10,6 +10,7 @@ mod card;
 mod etching;
 mod flat;
 mod icon;
+mod logos;
 mod path;
 mod socket;
 pub mod symbol;
@@ -98,8 +99,37 @@ mod tests {
     fn the_symbols_keep_their_order() {
         let drawn = serde_json::to_string(&art().symbols).unwrap();
         let places = [
-            "camera", "robot", "book", "code", "play", "music", "film", "game", "pen", "mail",
-            "chat", "globe", "key",
+            "camera",
+            "robot",
+            "book",
+            "code",
+            "play",
+            "music",
+            "film",
+            "game",
+            "pen",
+            "mail",
+            "chat",
+            "globe",
+            "key",
+            "x",
+            "threads",
+            "bluesky",
+            "mastodon",
+            "facebook",
+            "linkedin",
+            "whatsapp",
+            "telegram",
+            "discord",
+            "tiktok",
+            "youtube",
+            "twitch",
+            "spotify",
+            "letterboxd",
+            "pinterest",
+            "substack",
+            "medium",
+            "github",
         ]
         .map(|name| drawn.find(&format!(r#""{name}":{{"#)).expect(name));
         assert!(places.is_sorted(), "{places:?}");

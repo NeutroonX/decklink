@@ -51,15 +51,17 @@ docs/                this file and design.md
 | `slug`                     | unique, made from the first name, never changes afterwards |
 | `url`                      | `http` or `https`, has a host, no user info, 2048 at most  |
 | `label`                    | 0 to 24 characters, the small text under the name          |
-| `symbol`                   | one of the twelve symbols below                            |
+| `symbol`                   | one of the symbols below                                   |
 | `size`                     | `small`, `wide` or `full`: 1, 2 or 3 grid columns          |
 | `position`                 | order in the deck, from 0, no gaps                         |
 | `hidden`                   | hidden cards are only shown to the owner                   |
 | `clicks`                   | visits through `/go/{slug}`                                |
 | `created_at`, `updated_at` | set by Loco                                                |
 
-Symbols: `camera robot book code play music film game pen mail chat globe`.
-A thirteenth, `key`, is only drawn on the login page.
+Symbols: `camera robot book code play music film game pen mail chat globe`, and the logos
+`x threads bluesky mastodon facebook linkedin whatsapp telegram discord tiktok youtube twitch
+spotify letterboxd pinterest substack medium github`. One more, `key`, is only drawn on the login
+page. The console guesses the symbol from the address (`frontend/src/shared/symbols.ts`).
 
 **owners** holds exactly one row:
 
