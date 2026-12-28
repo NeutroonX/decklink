@@ -14,7 +14,7 @@ One Rust binary serves everything. There is no separate frontend server.
 | Build           | Bun and Vite, output embedded in the binary      |
 
 The public page works with scripts off. Hovering, focusing and the opening of the
-deck are CSS. Script only adds the arrow keys and tidies the address after a switch.
+deck are CSS. Script only adds the arrow keys, moves the hero cards and keeps DECKLINK red after a click.
 
 ## Folders
 
@@ -37,7 +37,7 @@ frontend/src/
 tests/               Rust tests; fixtures/art.json is the approved artwork
 e2e/                 browser tests, on PC and phone sizes
 deploy/              Caddy and systemd files, and a guide for Vercel
-docs/                this file and design.md
+docs/                setup.md, design.md and this file
 ```
 
 ## Data

@@ -133,4 +133,4 @@ tied to it with `aria-describedby` and `aria-invalid`; a problem with the whole 
 The dead link shows the name "Signal lost" with the small text "No such link".
 
 Controls without a visible text, and controls that would sound alike, have a name of their own:
-"Switch to black", "Move Reddit", "Move Reddit earlier", "Small, change width of Reddit", "Edit Reddit".
+"Move Reddit", "Move Reddit earlier", "Small, change width of Reddit", "Edit Reddit".
