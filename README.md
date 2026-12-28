@@ -59,6 +59,9 @@ Your page is now at <http://localhost:5150>. To change it, log in at
 Forgot the password? Run step 4 again. Your links, your password and your name are in the
 files whose names begin with `decklink_development.sqlite`. Delete them to start over from step 3.
 
+For the page online, see [deploy/README.md](deploy/README.md) (`sudo decklink task owner:password`) or
+[Change or reset the password](deploy/vercel.md#change-or-reset-the-password) for Vercel.
+
 ## Change the name and the line under it
 
 ```sh
