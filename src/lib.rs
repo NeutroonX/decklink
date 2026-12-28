@@ -10,4 +10,5 @@ pub mod initializers;
 pub mod login_guard;
 pub mod models;
 pub mod seed;
+pub mod tasks;
 pub mod views;
