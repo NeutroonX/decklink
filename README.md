@@ -162,11 +162,13 @@ own field. The rules exist once, on the server.
 
 ## Data
 
-Two tables are enough.
+Three tables are enough.
 
 - **links** has one row per card: name, address, small text, symbol, size, position, hidden, visits.
 - **owners** has exactly one row: the words on the page, the view, the theme, the hero cards and the
   password hash.
+- **visits** has one row per visit to the page: a random text for the browser, when it came and when it
+  was last seen.
 
 A new order is only accepted if it names every card exactly once. If the deck was changed in another
 window in the meantime, the answer is `409` and the screen loads the deck again. Changes that depend on
@@ -181,8 +183,18 @@ A card leads to `/go/reddit`, which counts the visit and sends the visitor on. T
 so two visits at the same moment both count.
 
 Browsers sometimes open a link early, before anybody clicks. They say so in a header, and those requests
-are not counted. Neither are the checks that only ask whether a page exists. The database keeps only a
-number: not who came, and not when. Visitors get no cookie.
+are not counted. Neither are the checks that only ask whether a page exists. For a card, the database
+keeps only a number: not who followed it, and not when.
+
+The page itself counts visits and people, today and in all, and the owner sees both on the arrange
+screen. An address on the internet is a bad name for a person: a phone changes it all the time, and a
+whole family can share one. So each browser gets a random text in a cookie, and that is what counts as
+one person. It says nothing about them, no address is stored, and nobody but this server sees it.
+
+- Whoever comes back within half an hour is still on the same visit, so a reload does not count.
+- A small script reports the visit once the page is in sight. Most programs that fetch pages never run it.
+- The owner does not count while logged in.
+- The day starts at midnight where the owner is, because their browser says when that was.
 
 ## Safety
 

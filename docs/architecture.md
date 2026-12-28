@@ -14,7 +14,8 @@ One Rust binary serves everything. There is no separate frontend server.
 | Build           | Bun and Vite, output embedded in the binary      |
 
 The public page works with scripts off. Hovering, focusing and the opening of the
-deck are CSS. Script only adds the arrow keys, moves the hero cards and keeps DECKLINK red after a click.
+deck are CSS. Script only adds the arrow keys, moves the hero cards, keeps DECKLINK red after a click
+and counts the visit.
 
 ## Folders
 
@@ -86,6 +87,15 @@ and a symbol. The rules are in `src/models/hero.rs`.
 The first migration creates the row with the handle `[YOUR HANDLE]`. `cargo loco db seed`
 adds three example links.
 
+**visits** has one row per visit to the page:
+
+| Column    | Rule                                                 |
+| --------- | ---------------------------------------------------- |
+| `id`      | integer key                                          |
+| `visitor` | the random characters from the cookie of the browser |
+| `started` | when the visit began, in Unix seconds                |
+| `seen`    | when the page was last opened during it              |
+
 ## Routes
 
 Public
@@ -93,13 +103,20 @@ Public
 | Route             | Answer                                                                    |
 | ----------------- | ------------------------------------------------------------------------- |
 | `GET /`           | the deck                                                                  |
+| `POST /visit`     | `204`, counts a visit to the page and names the browser in a cookie       |
 | `GET /go/{slug}`  | `302` to the link and one more click; hidden or unknown is the `404` page |
-| `GET /robots.txt` | keeps crawlers out of `/go/` and `/console`                               |
+| `GET /robots.txt` | keeps crawlers out of `/go/`, `/visit` and `/console`                     |
 | `GET /_health`    | `200` while the server runs, for whoever watches it                       |
 | anything else     | the "Signal lost" page with status `404`                                  |
 
 A click is counted once per real visit: `HEAD` requests and prefetches are not counted.
 The redirect carries `Cache-Control: no-store` and no referrer path.
+
+The script of the deck sends `POST /visit` once the page is in sight. The signed cookie
+`decklink_visitor` holds 32 random characters, goes to `/visit` only and lasts 400 days from the last
+visit. A browser that comes back within 30 minutes goes on with its visit. Not counted, and given no
+cookie, are the owner while signed in and programs that call themselves a bot, crawler or spider. A
+person with two browsers, or with a private window, is two people.
 
 Owner
 
@@ -121,6 +138,7 @@ API, JSON, owner only (`401` with `{"error":"signed_out"}` otherwise)
 | -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
 | `PUT /console/api/view`          | `{"view":"grid"}`, or `list`                                         | `204`                                       |
 | `PATCH /console/api/page`        | any of `handle tagline badge intro_title intro_text hero note theme` | `204`                                       |
+| `GET /console/api/visits`        | none; `?since=` when today began, in Unix seconds                    | `200` and the counts                        |
 | `POST /console/api/links`        | `name url label symbol`                                              | `201` and the link                          |
 | `PATCH /console/api/links/{id}`  | any of `name url label symbol size hidden`                           | `200` and the link                          |
 | `DELETE /console/api/links/{id}` |                                                                      | `204`                                       |
@@ -131,6 +149,8 @@ Input that breaks a rule answers `422` with one message per field:
 An unknown id answers `404` with `{"error":"not_found"}`, an order for another deck `409` with
 `{"error":"conflict"}`, and a body that cannot be read `400` with `{"error":"bad_request"}`. A body
 over 64 KB is refused with `413`.
+
+The counts in JSON: `{"today": {"visits": 12, "people": 8}, "all": {"visits": 1340, "people": 412}}`.
 
 A link in JSON:
 
