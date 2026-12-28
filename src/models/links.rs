@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use sea_orm::{
     ActiveValue::Set,
-    DatabaseConnection, DatabaseTransaction, IntoActiveModel, QueryOrder, QuerySelect,
+    DatabaseConnection, DatabaseTransaction, DbBackend, IntoActiveModel, QueryOrder, QuerySelect,
     SqliteTransactionMode, TransactionOptions, TransactionTrait,
     entity::prelude::*,
     prelude::{ChronoUtc, async_trait::async_trait},
@@ -209,11 +209,17 @@ impl Model {
 /// Starts a change that first reads the deck. It waits for its turn to write before it reads, so
 /// nobody else can change the deck in between.
 async fn begin(db: &DatabaseConnection) -> Result<DatabaseTransaction, DbErr> {
-    db.begin_with_options(TransactionOptions {
-        sqlite_transaction_mode: Some(SqliteTransactionMode::Immediate),
-        ..TransactionOptions::default()
-    })
-    .await
+    let transaction = db
+        .begin_with_options(TransactionOptions {
+            sqlite_transaction_mode: Some(SqliteTransactionMode::Immediate),
+            ..TransactionOptions::default()
+        })
+        .await?;
+    if transaction.get_database_backend() == DbBackend::Postgres {
+        let turn = "LOCK TABLE links IN SHARE ROW EXCLUSIVE MODE";
+        transaction.execute_unprepared(turn).await?;
+    }
+    Ok(transaction)
 }
 
 fn name(input: &str) -> Result<String, Message> {

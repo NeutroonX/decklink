@@ -1,6 +1,7 @@
 # For the public server. Three settings have no default, and without them it does not start:
 #
 #   DATABASE_URL    where the data is, like sqlite:///var/lib/decklink/decklink.sqlite?mode=rwc
+#                   or postgres://user:password@host/name?sslmode=require
 #   HOST            the address of the page, like https://links.example.com
 #   SESSION_SECRET  signs the login, at least 32 random characters, like from `openssl rand -hex 32`
 
@@ -59,7 +60,7 @@ database:
   idle_timeout: 60000
   # SQLite has one writer at a time, so more connections would only wait for each other.
   min_connections: 1
-  max_connections: 1
+  max_connections: <%= get_env(name="DATABASE_CONNECTIONS", default="1") %>
   auto_migrate: true
 
 auth:

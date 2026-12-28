@@ -47,7 +47,7 @@ impl Hooks for App {
         environment: &Environment,
         config: Config,
     ) -> Result<BootResult> {
-        create_app::<Self, Migrator>(mode, environment, config).await
+        Box::pin(create_app::<Self, Migrator>(mode, environment, config)).await
     }
 
     async fn after_context(ctx: AppContext) -> Result<AppContext> {

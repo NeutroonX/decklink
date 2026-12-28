@@ -8,7 +8,7 @@ One Rust binary serves everything. There is no separate frontend server.
 | Part            | Choice                                           |
 | --------------- | ------------------------------------------------ |
 | Server          | Loco 1.4 (Axum 0.8, SeaORM 2, Tera 2)            |
-| Database        | SQLite, one file                                 |
+| Database        | SQLite, one file; or Postgres                    |
 | Public pages    | Tera templates, plain CSS, a few lines of script |
 | Owner's console | Svelte 5 and TypeScript, mounted in a Tera page  |
 | Build           | Bun and Vite, output embedded in the binary      |
